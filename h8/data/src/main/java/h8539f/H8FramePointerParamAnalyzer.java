@@ -62,12 +62,12 @@ import java.util.TreeSet;
  *      guessed.
  *   3. If the set of offsets is empty, non-contiguous in a way that
  *      doesn't correspond to a plausible 2-byte-aligned word sequence, or
- *      the function already has a non-default/user-defined signature,
+ *      the function already has a user-defined signature,
  *      this analyzer does NOT act and logs why, the same conflict-safe
  *      posture as H8FunctionPurgeAnalyzer/H8ExtraPopAnalyzer.
  *   4. This analyzer does NOT touch functions reached only via computed/
  *      indirect calls with no LINK frame, and does NOT touch the
- *      zero-caller "artifact" cohort documented in review6.md whose
+ *      zero-caller "artifact" cohort documented in review6.md [deleted] whose
  *      offsets come from raw &stack0xfffe+N reads with NO link/unlk
  *      framing -- those have no self-contained evidence to derive from
  *      and must stay a human/manual CUSTOM_STORAGE decision (see
@@ -79,7 +79,7 @@ import java.util.TreeSet;
  *      is not a genuine incoming parameter, even though it has the same
  *      @(N:8,FP) shape. This is logged, not silently dropped.
  *
- * This deliberately mirrors review6.md's own governing rule: never
+ * This deliberately mirrors review6.md [deleted]'s own governing rule: never
  * batch-retype from a guess, only ever act on directly-observed evidence.
  * Here the "directly observed evidence" is the function's own FP-relative
  * addressing, which is a stronger and more self-contained signal than a
@@ -101,6 +101,7 @@ public class H8FramePointerParamAnalyzer extends AbstractAnalyzer {
         // avoids fighting the extrapop solver over the same function.
         setPriority(AnalysisPriority.FUNCTION_ANALYSIS.after().after());
         setDefaultEnablement(true);
+        setSupportsOneTimeAnalysis();
     }
 
     @Override
@@ -134,11 +135,9 @@ public class H8FramePointerParamAnalyzer extends AbstractAnalyzer {
             monitor.checkCancelled();
             Function func = functions.next();
 
-            // Only touch functions still at DEFAULT (unspecified/auto-derived)
-            // signature source -- never overwrite a user-defined signature, and
-            // never re-touch a function this same analyzer (or another
-            // ANALYSIS-sourced pass) already acted on. Same non-clobbering
-            // posture as the purge analyzers.
+            // Skip only USER_DEFINED signatures. DEFAULT and ANALYSIS ones are
+            // (re)derived, so running this analyzer again refreshes its own earlier
+            // results while never overwriting hand-set signatures.
             //
             // Deliberately NOT gated on getParameterCount() > 0: Ghidra's own
             // default stack analyzer frequently assigns DEFAULT-sourced
@@ -199,7 +198,10 @@ public class H8FramePointerParamAnalyzer extends AbstractAnalyzer {
             for (int offset : evidence.fpOffsets) {
                 VariableStorage storage;
                 try {
-                    storage = new VariableStorage(program, offset, 2);
+                    // Ghidra stack offsets are relative to SP at function entry, while the
+                    // instruction offset is relative to FP. "link" pushes the 2-byte
+                    // caller FP first, so FP = entry SP - 2 (FP+6 is Stack[0x4]).
+                    storage = new VariableStorage(program, offset - 2, 2);
                 } catch (Exception e) {
                     log.appendMsg(ANALYZER_NAME, String.format(
                         "%s at %s: failed to build storage for FP offset 0x%x (%s), skipping function",

@@ -22,7 +22,7 @@ import ghidra.util.task.TaskMonitor;
 
 /**
  * Resolves the f502_state_table_dispatch computed-call mechanism, documented
- * in review8.md: a `cmp:g.b @0xf502` / `mulxu.w #0x6,Rn` / `pjsr @Rn` idiom
+ * in docs/archive/review8.md: a `cmp:g.b @0xf502` / `mulxu.w #0x6,Rn` / `pjsr @Rn` idiom
  * at 0x27e9c-0x27ed4 that dispatches through two contiguous 6-byte-record
  * state tables (base 0x1369a, 12 records, states 0-11; base 0x136e2, 9
  * records, states 12-20). Each record is
@@ -33,15 +33,15 @@ import ghidra.util.task.TaskMonitor;
  * (pjsr, not a jmp/switch Ghidra's own jump-table recovery watches for), so
  * Ghidra's static reference analysis cannot see it. Of the 21 handler
  * targets, 4 already exist as Functions but sit at zero xrefs (misleading
- * review6.md's zero-caller cohort sweep into calling them dead code -- see
- * review8.md for the correction), and 16 more are not disassembled as
+ * review6.md [deleted]'s zero-caller cohort sweep into calling them dead code -- see
+ * docs/archive/review8.md for the correction), and 16 more are not disassembled as
  * functions at all, sitting as raw bytes in a gap Ghidra's own auto-analysis
  * never reached because nothing pointed at them.
  *
- * SAFETY / SCOPE (v1, deliberately narrow -- read review8.md's PLAN section
+ * SAFETY / SCOPE (v1, deliberately narrow -- read docs/archive/review8.md's PLAN section
  * before extending this):
  *   1. Only the two specific, independently-verified table addresses from
- *      review8.md are consulted (0x1369a/12 records, 0x136e2/9 records).
+ *      docs/archive/review8.md are consulted (0x1369a/12 records, 0x136e2/9 records).
  *      This analyzer does NOT scan the ROM for other instances of the same
  *      instruction idiom -- that's an explicitly out-of-scope v2, so a
  *      lookalike pattern elsewhere is never silently swept up here.
@@ -53,19 +53,19 @@ import ghidra.util.task.TaskMonitor;
  *      a COMPUTED_CALL reference from the known pjsr site to the resolved
  *      target. It never modifies an existing function's signature,
  *      prototype, or return type -- that remains H8FramePointerParamAnalyzer
- *      and review4.md/review6.md's job, intended to run AFTER this one.
+ *      and review4.md [deleted]/review6.md [deleted]'s job, intended to run AFTER this one.
  *   4. The flags field is left untouched; its meaning (a per-state bitmask
- *      condition, see review8.md) is out of scope for this analyzer.
+ *      condition, see docs/archive/review8.md) is out of scope for this analyzer.
  */
 public class H8EcuStateTableDispatchAnalyzer extends AbstractAnalyzer {
 
     private static final String ANALYZER_NAME = "H8 ECU State Table Dispatch Analyzer";
     private static final String DESCRIPTION =
-        "Resolves the f502_state_table_dispatch computed pjsr mechanism (review8.md): creates "
+        "Resolves the f502_state_table_dispatch computed pjsr mechanism (docs/archive/review8.md): creates "
         + "functions at previously-undisassembled state-table handler targets and adds "
         + "COMPUTED_CALL references so the xref graph reflects real callers.";
 
-    // Known-good, independently-verified dispatch site and table bases (review8.md).
+    // Known-good, independently-verified dispatch site and table bases (docs/archive/review8.md).
     // Defaults are the RVR 21000011 addresses; each is an analyzer option.
     private static final String DEF_DISPATCH_FUNC_ADDR = "00027e9c";
     private static final String DEF_PJSR_SITE_ADDR = "00027ed4";
@@ -128,7 +128,7 @@ public class H8EcuStateTableDispatchAnalyzer extends AbstractAnalyzer {
         // the changed address set -- it only needs to run meaningfully
         // once (or idempotently re-verify) regardless of what triggered
         // this analysis pass, since the table locations are fixed evidence
-        // from review8.md, not derived from whatever region is being
+        // from docs/archive/review8.md, not derived from whatever region is being
         // (re)analyzed right now.
         Address dispatchFuncAt = program.getAddressFactory().getAddress(dispatchFuncAddr);
         Address pjsrSite = program.getAddressFactory().getAddress(pjsrSiteAddr);
@@ -173,7 +173,7 @@ public class H8EcuStateTableDispatchAnalyzer extends AbstractAnalyzer {
                 if (existingFunc == null) {
                     // No function at this address yet -- disassemble then create one.
                     // Both steps are mechanical given an address that is now real,
-                    // independently-verified evidence (review8.md), not a guess.
+                    // independently-verified evidence (docs/archive/review8.md), not a guess.
                     DisassembleCommand disasmCmd = new DisassembleCommand(target, null, true);
                     boolean disasmOk = disasmCmd.applyTo(program, monitor);
                     if (!disasmOk) {
@@ -214,7 +214,7 @@ public class H8EcuStateTableDispatchAnalyzer extends AbstractAnalyzer {
 
                 // Add the COMPUTED_CALL reference regardless of whether the function
                 // was just created or already existed -- either way it may be missing
-                // (this is exactly the review6.md zero-xref symptom for the 4 that
+                // (this is exactly the review6.md [deleted] zero-xref symptom for the 4 that
                 // already existed as functions).
                 ReferenceManager refManager = program.getReferenceManager();
                 boolean alreadyReferenced = false;

@@ -1,5 +1,7 @@
 package h8539f;
 
+import ghidra.app.decompiler.DecompInterface;
+import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.services.AbstractAnalyzer;
 import ghidra.app.services.AnalysisPriority;
 import ghidra.app.services.AnalyzerType;
@@ -7,6 +9,9 @@ import ghidra.app.util.importer.MessageLog;
 import ghidra.framework.options.Options;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSetView;
+import ghidra.program.model.data.DataType;
+import ghidra.program.model.data.UnsignedIntegerDataType;
+import ghidra.program.model.data.VoidDataType;
 import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.Bookmark;
 import ghidra.program.model.listing.BookmarkManager;
@@ -16,14 +21,24 @@ import ghidra.program.model.listing.FunctionIterator;
 import ghidra.program.model.listing.FunctionManager;
 import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.Listing;
+import ghidra.program.model.listing.Parameter;
+import ghidra.program.model.listing.ParameterImpl;
+import ghidra.program.model.listing.ReturnParameterImpl;
+import ghidra.program.model.listing.Variable;
 import ghidra.program.model.listing.Program;
+import ghidra.program.model.listing.VariableStorage;
+import ghidra.program.model.pcode.HighFunction;
+import ghidra.program.model.pcode.HighSymbol;
 import ghidra.program.model.pcode.PcodeOp;
 import ghidra.program.model.pcode.Varnode;
 import ghidra.program.model.symbol.FlowType;
+import ghidra.program.model.symbol.Reference;
+import ghidra.program.model.symbol.SourceType;
 import ghidra.util.exception.CancelledException;
 import ghidra.util.exception.InvalidInputException;
 import ghidra.util.task.TaskMonitor;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -60,7 +75,7 @@ import java.util.regex.Pattern;
  *    undone automatically on re-analysis if the evidence no longer holds;
  *  - "Dry run" option logs what it would change without changing anything.
  *
- * Call-graph mode (option, off by default): additionally treats R1/R2 as preserved when the function never
+ * Call-graph mode (option, on by default): additionally treats R1/R2 as preserved when the function never
  * writes them. For every function it collects, from p-code, which of R1/R2 the function's own instructions
  * write; adds the writes of everything it calls or tail-jumps to (whole-program fixpoint, so recursion and
  * mutual recursion are handled); and removes the registers the function saves and restores. A function that
@@ -71,12 +86,22 @@ import java.util.regex.Pattern;
  * computed calls. The
  * result never loses a conversion that save/restore evidence alone would give.
  *
- * No-stack mode (option, off by default): functions of the __stdcall family that provably read no stack
+ * No-stack mode (option, on by default): functions of the __stdcall family that provably read no stack
  * parameter (H8StackReadTracker: p-code, relative to the stack pointer at entry, conservative) get the matching
  * __stdcall_ns[_pR1|_pR2|_pR1R2] convention, which has no stack input entry. Without it the decompiler assumes up
  * to 512 bytes of stack arguments at offset 4 for every call and, when the caller pushed none, reads a stale
  * value from that slot (often an earlier call's pushed return address) and prints it as a call argument.
- * Disabled by default.
+ *
+ * 32-bit return mode (option, on by default): a function that writes R1 and whose R1 is read by at least one
+ * caller straight after the call returns a 32-bit value in R0:R1. Such functions get an R0:R1 return (the
+ * matching _32ret convention, or explicit return storage when the parameters already use custom storage).
+ * The change is undone if the decompiler then finds that R1 is not set on every path.
+ *
+ * Saved-register parameter mode (option, on by default): a register that a function saves at entry, restores before
+ * every return and never reads before overwriting is not a parameter (nor, for R0, a return value), although the
+ * decompiler takes the save itself as a use. Such registers are removed from the signature.
+ *
+ * The analyzer and all modes are enabled by default.
  */
 public class H8PreservedRegsAnalyzer extends AbstractAnalyzer {
 
@@ -88,6 +113,12 @@ public class H8PreservedRegsAnalyzer extends AbstractAnalyzer {
         "Call-graph mode (also preserve R1/R2 in functions that never write them)";
     private static final String OPTION_NO_STACK =
         "No-stack mode (use _ns conventions for functions that read no stack parameter)";
+    private static final String OPTION_WIDE_RETURN =
+        "32-bit return mode (R0:R1 return where a caller uses R1)";
+    private static final String OPTION_SAVED_PARAMS =
+        "Saved-register parameter mode (registers only saved/restored are not parameters)";
+    private static final String WIDE_SUFFIX = "_32ret";
+    private static final Pattern UNSET_R1 = Pattern.compile("\\bin_R1\\b");
     /** Base name of the no-stack variants of __stdcall (defined in h8539f.cspec). */
     private static final String NS_BASE = "__stdcall_ns";
     private static final String BOOKMARK_CATEGORY = "H8 Preserved Registers";
@@ -109,14 +140,16 @@ public class H8PreservedRegsAnalyzer extends AbstractAnalyzer {
     private static final Pattern ABS_TARGET = Pattern.compile("^\\S+\\s+@0x[0-9a-fA-F]+(:\\d+)?$");
 
     private boolean dryRun = false;
-    private boolean callGraph = false;
-    private boolean noStack = false;
+    private boolean callGraph = true;
+    private boolean noStack = true;
+    private boolean wideReturn = true;
+    private boolean savedParams = true;
 
     public H8PreservedRegsAnalyzer() {
         super(ANALYZER_NAME, DESCRIPTION, AnalyzerType.FUNCTION_ANALYZER);
         // After the stack-purge analyzers (both run at FUNCTION_ANALYSIS.after()).
         setPriority(AnalysisPriority.FUNCTION_ANALYSIS.after().after());
-        setDefaultEnablement(false);
+        setDefaultEnablement(true);
     }
 
     @Override
@@ -135,6 +168,10 @@ public class H8PreservedRegsAnalyzer extends AbstractAnalyzer {
             "For functions that provably read no stack parameter, use the matching _ns convention (no stack input "
                 + "entry), so the decompiler does not invent a stack argument at their call sites. p-code based; anything "
                 + "that cannot be followed keeps the base convention. Applies to the __stdcall family only.");
+        options.registerOption(OPTION_WIDE_RETURN, Boolean.valueOf(wideReturn), null,
+            "Give functions an R0:R1 return when they write R1 and a caller reads it straight after the call.");
+        options.registerOption(OPTION_SAVED_PARAMS, Boolean.valueOf(savedParams), null,
+            "Remove register parameters and R0 returns that are only the function saving and restoring a register.");
     }
 
     @Override
@@ -142,6 +179,8 @@ public class H8PreservedRegsAnalyzer extends AbstractAnalyzer {
         dryRun = options.getBoolean(OPTION_DRY_RUN, dryRun);
         callGraph = options.getBoolean(OPTION_CALL_GRAPH, callGraph);
         noStack = options.getBoolean(OPTION_NO_STACK, noStack);
+        wideReturn = options.getBoolean(OPTION_WIDE_RETURN, wideReturn);
+        savedParams = options.getBoolean(OPTION_SAVED_PARAMS, savedParams);
     }
 
     private static final class Evidence {
@@ -486,6 +525,292 @@ public class H8PreservedRegsAnalyzer extends AbstractAnalyzer {
         return convention;
     }
 
+    // ---- saved-register parameter mode --------------------------------------------------------------
+
+    /**
+     * True if no path from the entry reads the register before all of it has been written. The save at the start of
+     * the function does not count as a read; a later push (passing the value on) does. A call or computed jump reached first counts as a read, since the value could be passed on.
+     */
+    private boolean neverReadsIncoming(Listing listing, Function f, RegRange reg) {
+        // the prologue instructions that save this register
+        Set<Address> saves = new HashSet<Address>();
+        Instruction first = listing.getInstructionAt(f.getEntryPoint());
+        for (int n = 0; n < 12 && first != null; n++) {
+            String text = first.toString();
+            if ((STM.matcher(text).matches() || PUSH.matcher(text).matches()) && readsR1(first, reg)) {
+                saves.add(first.getAddress());
+                break;
+            }
+            if (first.getFlowType().isJump() || first.getFlowType().isCall()) {
+                break;
+            }
+            first = first.getNext();
+        }
+        ArrayDeque<Address> todo = new ArrayDeque<Address>();
+        Set<Address> seen = new HashSet<Address>();
+        todo.add(f.getEntryPoint());
+        while (!todo.isEmpty()) {
+            Address at = todo.pop();
+            if (!seen.add(at)) {
+                continue;
+            }
+            Instruction in = listing.getInstructionAt(at);
+            if (in == null) {
+                return false;
+            }
+            if (!saves.contains(at) && readsR1(in, reg) && !LDM.matcher(in.toString()).matches()) {
+                return false;
+            }
+            boolean full = false;
+            for (PcodeOp op : in.getPcode()) {
+                Varnode out = op.getOutput();
+                full |= out != null && out.isRegister() && out.getOffset() <= reg.start
+                    && out.getOffset() + out.getSize() >= reg.end;
+            }
+            if (full) {
+                continue;
+            }
+            FlowType ft = in.getFlowType();
+            if (ft.isCall() || (ft.isJump() && in.getFlows().length == 0)) {
+                return false;
+            }
+            if (ft.isJump()) {
+                for (Address a : in.getFlows()) {
+                    todo.add(a);
+                }
+            }
+            if (in.getFallThrough() != null) {
+                todo.add(in.getFallThrough());
+            }
+        }
+        return true;
+    }
+
+    private void dropSavedRegisterParams(Program program, TaskMonitor monitor, MessageLog log)
+            throws CancelledException {
+        Listing listing = program.getListing();
+        int fixed = 0, failed = 0;
+        DecompInterface decompiler = new DecompInterface();
+        try {
+            if (!decompiler.openProgram(program)) {
+                log.appendMsg(ANALYZER_NAME, "Saved-register parameter mode: decompiler not available; skipping");
+                return;
+            }
+            for (Function f : program.getFunctionManager().getFunctions(true)) {
+                monitor.checkCancelled();
+                if (f.getSignatureSource() == SourceType.USER_DEFINED) {
+                    continue;
+                }
+                Evidence ev = analyze(listing, f);
+                if (ev.returns == 0 || ev.preserved == null) {
+                    continue;
+                }
+                List<RegRange> pure = new ArrayList<RegRange>();
+                boolean r0 = false;
+                for (String name : ev.preserved) {
+                    Register reg = program.getLanguage().getRegister(name);
+                    if (reg != null && neverReadsIncoming(listing, f, new RegRange(reg))) {
+                        pure.add(new RegRange(reg));
+                        r0 |= name.equals("R0");
+                    }
+                }
+                if (pure.isEmpty()) {
+                    continue;
+                }
+                DecompileResults res = decompiler.decompileFunction(f, 60, monitor);
+                HighFunction high = res.getHighFunction();
+                if (high == null) {
+                    continue;
+                }
+                try {
+                    List<Variable> keep = new ArrayList<Variable>();
+                    int dropped = 0;
+                    int count = high.getFunctionPrototype().getNumParams();
+                    for (int k = 0; k < count; k++) {
+                        HighSymbol symbol = high.getFunctionPrototype().getParam(k);
+                        VariableStorage storage = symbol.getStorage();
+                        // In a function being corrected, also drop any other register parameter it never reads:
+                        // the decompiler can report ones that are not real while analysis is still settling.
+                        boolean saved = false;
+                        if (storage.isRegisterStorage()) {
+                            Register used = storage.getRegister();
+                            RegRange range = new RegRange(used);
+                            for (RegRange reg : pure) {
+                                saved |= reg.hits(range.start, range.end);
+                            }
+                            saved |= neverReadsIncoming(listing, f, range);
+                        }
+                        if (saved) {
+                            dropped++;
+                            continue;
+                        }
+                        keep.add(new ParameterImpl("param_" + (keep.size() + 1), symbol.getDataType(),
+                            new VariableStorage(program, storage.getVarnodes()), program));
+                    }
+                    boolean voidReturn = r0 && !(f.getReturnType() instanceof VoidDataType);
+                    if (dropped == 0 && !voidReturn) {
+                        continue;
+                    }
+                    String what = "saved/restored only: removed " + dropped + " register parameter(s)"
+                        + (voidReturn ? " and the R0 return" : "");
+                    if (dryRun) {
+                        log.appendMsg(ANALYZER_NAME, "[dry run] " + f.getName() + ": " + what);
+                        continue;
+                    }
+                    Parameter ret = r0
+                            ? new ReturnParameterImpl(VoidDataType.dataType, VariableStorage.VOID_STORAGE, program)
+                            : f.getReturn();
+                    f.updateFunction(f.getCallingConventionName(), ret, keep,
+                        Function.FunctionUpdateType.CUSTOM_STORAGE, true, SourceType.ANALYSIS);
+                    program.getBookmarkManager().setBookmark(f.getEntryPoint(), BookmarkType.ANALYSIS,
+                        "H8 Saved Register Params", what);
+                    fixed++;
+                }
+                catch (Exception e) {
+                    failed++;
+                    log.appendMsg(ANALYZER_NAME, "Could not update " + f.getName() + ": " + e.getMessage());
+                }
+            }
+        }
+        finally {
+            decompiler.dispose();
+        }
+        log.appendMsg(ANALYZER_NAME, "Saved-register parameter mode: " + fixed + " signatures corrected, " + failed
+            + " failed");
+    }
+
+    // ---- 32-bit return mode -------------------------------------------------------------------------
+
+    /** True if a caller reads R1 after the call, before anything else writes it or control flow leaves. */
+    private static boolean callerReadsR1(Program program, Function f, RegRange r1) {
+        Listing listing = program.getListing();
+        for (Reference ref : program.getReferenceManager().getReferencesTo(f.getEntryPoint())) {
+            if (!ref.getReferenceType().isCall()) {
+                continue;
+            }
+            Instruction i = listing.getInstructionAt(ref.getFromAddress());
+            for (int n = 0; n < 8 && i != null && i.getFallThrough() != null; n++) {
+                i = listing.getInstructionAt(i.getFallThrough());
+                if (i == null) {
+                    break;
+                }
+                if (readsR1(i, r1)) {
+                    return true;
+                }
+                if (writtenBits(i, r1, r1) != 0 || !i.getFlowType().isFallthrough()) {
+                    break;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * True if the instruction uses the register's value from before it ran. Reading back bytes the instruction has
+     * just written (loads do that to set the flags) does not count.
+     */
+    private static boolean readsR1(Instruction in, RegRange r1) {
+        Set<Long> written = new HashSet<Long>();
+        for (PcodeOp op : in.getPcode()) {
+            for (Varnode v : op.getInputs()) {
+                if (!v.isRegister()) {
+                    continue;
+                }
+                for (long at = v.getOffset(); at < v.getOffset() + v.getSize(); at++) {
+                    if (at >= r1.start && at < r1.end && !written.contains(at)) {
+                        return true;
+                    }
+                }
+            }
+            Varnode out = op.getOutput();
+            if (out != null && out.isRegister()) {
+                for (long at = out.getOffset(); at < out.getOffset() + out.getSize(); at++) {
+                    written.add(at);
+                }
+            }
+        }
+        return false;
+    }
+
+    private void applyWideReturns(Program program, TaskMonitor monitor, MessageLog log) throws CancelledException {
+        Register reg0 = program.getLanguage().getRegister("R0");
+        Register reg1 = program.getLanguage().getRegister("R1");
+        if (reg0 == null || reg1 == null) {
+            return;
+        }
+        RegRange r1 = new RegRange(reg1);
+        int set = 0, rejected = 0;
+        DecompInterface decompiler = new DecompInterface();
+        try {
+            if (!decompiler.openProgram(program)) {
+                log.appendMsg(ANALYZER_NAME, "32-bit return mode: decompiler not available; skipping");
+                return;
+            }
+            // Always every function: whether R1 is used depends on the callers, wherever they are.
+            for (Function f : program.getFunctionManager().getFunctions(true)) {
+                monitor.checkCancelled();
+                String convention = f.getCallingConventionName();
+                if (convention == null || convention.contains("_pR1") || convention.endsWith(WIDE_SUFFIX)
+                        || f.getSignatureSource() == SourceType.USER_DEFINED || f.getReturnType().getLength() == 4) {
+                    continue;
+                }
+                boolean writes = false;
+                for (Instruction i : program.getListing().getInstructions(f.getBody(), true)) {
+                    writes |= writtenBits(i, r1, r1) != 0;
+                }
+                if (!writes || !callerReadsR1(program, f, r1)) {
+                    continue;
+                }
+                boolean custom = f.hasCustomVariableStorage();
+                String wanted = convention + WIDE_SUFFIX;
+                if (!custom && program.getCompilerSpec().getCallingConvention(wanted) == null) {
+                    log.appendMsg(ANALYZER_NAME, "32-bit return mode: " + wanted + " is not defined in the compiler spec");
+                    continue;
+                }
+                if (dryRun) {
+                    log.appendMsg(ANALYZER_NAME, "[dry run] " + f.getName() + " would return R0:R1");
+                    continue;
+                }
+                DataType oldType = f.getReturnType();
+                VariableStorage oldStorage = f.getReturn().getVariableStorage();
+                SourceType oldSource = f.getSignatureSource();
+                try {
+                    if (custom) {
+                        f.setReturn(UnsignedIntegerDataType.dataType, new VariableStorage(program, reg0, reg1),
+                            SourceType.ANALYSIS);
+                    }
+                    else {
+                        f.setCallingConvention(wanted);
+                        f.setReturnType(UnsignedIntegerDataType.dataType, SourceType.ANALYSIS);
+                    }
+                    DecompileResults res = decompiler.decompileFunction(f, 60, monitor);
+                    if (res.getDecompiledFunction() == null
+                            || UNSET_R1.matcher(res.getDecompiledFunction().getC()).find()) {
+                        if (custom) {
+                            f.setReturn(oldType, oldStorage, oldSource);
+                        }
+                        else {
+                            f.setCallingConvention(convention);
+                            f.setReturnType(oldType, oldSource);
+                        }
+                        rejected++;
+                        continue;
+                    }
+                    program.getBookmarkManager().setBookmark(f.getEntryPoint(), BookmarkType.ANALYSIS,
+                        "H8 32-bit Return", "returns R0:R1 (a caller reads R1)");
+                    set++;
+                }
+                catch (InvalidInputException e) {
+                    log.appendMsg(ANALYZER_NAME, "Could not set 32-bit return on " + f.getName() + ": " + e.getMessage());
+                }
+            }
+        }
+        finally {
+            decompiler.dispose();
+        }
+        log.appendMsg(ANALYZER_NAME, "32-bit return mode: " + set + " set, " + rejected + " rejected (R1 not always set)");
+    }
+
     @Override
     public boolean added(Program program, AddressSetView set, TaskMonitor monitor, MessageLog log)
             throws CancelledException {
@@ -650,6 +975,12 @@ public class H8PreservedRegsAnalyzer extends AbstractAnalyzer {
                 + (graph != null ? ", " + viaGraph + " of the changes come from the call graph alone" : "")
                 + (stackMap != null ? ", " + nsSet + " use a no-stack convention (_ns)" : "")
                 + (dryRun ? " [dry run: " + wouldChange + " would change]" : ""));
+        }
+        if (savedParams) {
+            dropSavedRegisterParams(program, monitor, log);
+        }
+        if (wideReturn) {
+            applyWideReturns(program, monitor, log);
         }
         return true;
     }
