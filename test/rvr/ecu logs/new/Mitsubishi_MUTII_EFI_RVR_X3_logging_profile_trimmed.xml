@@ -38,7 +38,7 @@
     sites in the firmware unrelated to SCI1 diagnostics - internal use not yet traced.
 -->
 <EvoScanDataLogger>
-  <vehicle name="Mitsubishi RVR X3 1997-2001 4G63T - MUTII EFI" LastUpdated="28th June 2026" LastAuthor="Custom" LastAuthorContact="">
+  <vehicle name="Mitsubishi RVR X3 1997-2001 4G63T - MUTII EFI (Trimmed old)" LastUpdated="28th June 2026" LastAuthor="Custom" LastAuthorContact="">
     <ecu name="EFI RVR X3">
       <Mode2 name="Mode2" type="Data List Items">
         <DataListItem DataLog="Y" Color="#00ab39" Display="Injector Pulse Width" LogReference="InjPulseWidth" RequestID="29" Eval="0.256*x" Unit="ms" MetricEval="0.256*x" MetricUnit="ms" ResponseBytes="1" GaugeMin="0" GaugeMax="66" ChartMin="0" ChartMax="66" ScalingFactor="10" Notes=" [RAM CONFIRMED via Ghidra decompilation of adc_sensor_convert_single (0x171c3) + MUT Table @ ROM 0x2fad0, verified 2026-07: RequestID 0x29 -> RAM 0xf970] [SESSION 10 2026-07-03: FULLY CONFIRMED - writer is fuel_pw_and_airvol_compute (was FUN_00029fba, ROM 0x29fba), which computes this value via a saturating helper against ROM injector-latency/scaling data, in the same pass that produces AirVol (0xf973). See logging.txt session 10.]" Priority="1" Visible="False" LogHide="false" />

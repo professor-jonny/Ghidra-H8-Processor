@@ -1,0 +1,230 @@
+H8 TABLE USE REPORT, program RVR_1998_x3 4g63t 21000011 md352553.hex  [read-only]
+table_lookup_interp 0x14656: call sites 130, literal 127, call->target ref present 127
+axis_lookup_interp 0x14735: call sites 83, literal 83, call->target ref present 83
+table_lookup_indexed 0x14854: call sites 14, literal 14, call->target ref present 14
+table_read_indexed 0x14880: call sites 10, literal 10, call->target ref present 10
+table_3axis_interp_triple 0x148a2: call sites 2, literal 1, call->target ref present 1
+Unresolved (4, target comes from a register or the caller):
+  table_lookup_interp @00014874 in table_lookup_indexed
+  table_lookup_interp @00026b67 in isc_f438_correction_calc
+  table_lookup_interp @00018744 in egr_duty_target_calc
+  table_3axis_interp_triple @0001499b in table_3axis_interp_triple_wrapper
+
+SELECTOR ARRAYS (17), 8 entries of {word bank, word offset}:
+  0x2d8ec callers=2 all entries identical: 0x1288a
+  0x2d90c callers=1 all entries identical: 0x12896
+  0x2d92c callers=2 all entries identical: 0x128a2
+  0x2d94c callers=1 all entries identical: 0x128ae
+  0x2d98c callers=1 all entries identical: 0x119b8
+  0x2d9cc callers=1 all entries identical: 0x11bc0
+  0x2da0c callers=1 all entries identical: 0x1264a
+  0x2da2c callers=2 all entries identical: 0x127be
+  0x2da4c callers=1 all entries identical: 0x11cea
+  0x2da8c callers=2 all entries identical: 0x11880
+  0x2daac callers=2 all entries identical: 0x11d62
+  0x2dacc callers=2 all entries identical: 0x11d6e
+  0x2daec callers=2 all entries identical: 0x11d58
+  0x2db0c callers=1 all entries identical: 0x11d5a
+  0x2db8c callers=1 all entries identical: 0x120d2
+  0x2dbac callers=1 all entries identical: 0x12230
+  0x2dbcc callers=1 all entries identical: 0x1238e
+
+AXIS RECORDS (61): out cell, input cell, point count
+  0x1339e callers=2 out=F0CC in=F0BA count=161
+  0x13576 callers=1 out=F0D2 in=F116 count=139
+  0x2d080 callers=1 out=F0C4 in=F170 count=10
+  0x2d09a callers=5 out=F0C0 in=F170 count=16
+  0x2d0c0 callers=1 out=F0C0 in=F170 count=6
+  0x2d0f0 callers=1 out=F0C0 in=F170 count=16
+  0x2d116 callers=2 out=F0C0 in=F170 count=10
+  0x2d130 callers=1 out=F0C0 in=F2D8 count=8
+  0x2d146 callers=1 out=F0C0 in=F0BA count=9
+  0x2d15e callers=1 out=F0C6 in=F190 count=14
+  0x2d180 callers=1 out=F0C0 in=F35E count=6
+  0x2d192 callers=2 out=F0C0 in=F190 count=14
+  0x2d1fa callers=1 out=F0C0 in=F436 count=5
+  0x2d20a callers=1 out=F0C2 in=F0BA count=4
+  0x2d218 callers=1 out=F0C0 in=F1E0 count=21
+  0x2d248 callers=1 out=F0C0 in=F1E0 count=9
+  0x2d260 callers=1 out=F0C0 in=F13A count=7
+  0x2d274 callers=1 out=F0C0 in=F13A count=9
+  0x2d28c callers=2 out=F0C0 in=F130 count=5
+  0x2d29c callers=1 out=F0C0 in=F130 count=4
+  0x2d2aa callers=1 out=F0C0 in=F170 count=14
+  0x2d2cc callers=1 out=F0C0 in=F0BA count=7
+  0x2d2e0 callers=1 out=F0C0 in=F170 count=14
+  0x2d302 callers=1 out=F0C2 in=F0BA count=18
+  0x2d32c callers=2 out=F0C0 in=F170 count=18
+  0x2d356 callers=1 out=F0C2 in=F0BA count=16
+  0x2d37c callers=1 out=F0C2 in=F0BA count=19
+  0x2d3a8 callers=1 out=F0C0 in=F0BA count=10
+  0x2d3c2 callers=1 out=F0C2 in=F4EA count=9
+  0x2d3da callers=1 out=F0C0 in=F13E count=7
+  0x2d3ee callers=1 out=F0C0 in=F170 count=5
+  0x2d3fe callers=1 out=F0C2 in=F0BA count=7
+  0x2d412 callers=1 out=F0C8 in=F10E count=8
+  0x2d428 callers=1 out=F0CA in=F10E count=9
+  0x2d440 callers=2 out=F0C0 in=F10E count=11
+  0x2d45c callers=1 out=F0CE in=F10E count=8
+  0x2d472 callers=1 out=F0C0 in=F110 count=12
+  0x2d490 callers=1 out=F0C0 in=F10E count=8
+  0x2d4a6 callers=1 out=F0D0 in=F118 count=7
+  0x2d4ba callers=1 out=F0C0 in=F10E count=8
+  0x2d4d0 callers=1 out=F0C2 in=F0BA count=27
+  0x2d50c callers=1 out=F0C0 in=F170 count=15
+  0x2d530 callers=1 out=F0C2 in=F0BA count=9
+  0x2d548 callers=1 out=F0D4 in=F0BE count=17
+  0x2d570 callers=2 out=F0C0 in=F170 count=16
+  0x2d596 callers=1 out=F0C0 in=F0BA count=17
+  0x2d5be callers=1 out=F0C0 in=F13E count=9
+  0x2d5d6 callers=1 out=F0C0 in=F190 count=9
+  0x2d5ee callers=1 out=F0C0 in=F170 count=9
+  0x2d606 callers=1 out=F0C0 in=F170 count=10
+  0x2d620 callers=1 out=F0C2 in=F190 count=8
+  0x2d636 callers=5 out=F0C0 in=F170 count=10
+  0x2d650 callers=2 out=F0C2 in=F196 count=10
+  0x2d66a callers=1 out=F0C0 in=F190 count=10
+  0x2d74c callers=1 out=F0C0 in=F170 count=4
+  0x2d75a callers=1 out=F0C2 in=F0BA count=7
+  0x2d76e callers=2 out=F0C0 in=F170 count=8
+  0x2d784 callers=2 out=F0C0 in=F170 count=7
+  0x2d7b0 callers=5 out=F0C2 in=F190 count=10
+  0x2d7ca callers=1 out=F0C0 in=EF6A count=5
+  0x2d856 callers=1 out=F0C0 in=F170 count=10
+
+OUT CELLS (cell, number of axis records writing it):
+  F0C0 x40
+  F0C2 x12
+  F0C4 x1
+  F0C6 x1
+  F0C8 x1
+  F0CA x1
+  F0CC x1
+  F0CE x1
+  F0D0 x1
+  F0D2 x1
+  F0D4 x1
+
+TABLES (119 targets). pair= by cell identity, flow= by control flow from the call sites:
+  0x11800 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d218
+  0x1181a kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d218
+  0x11834 kind=2 cell=F0D0 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11840 kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d248 | 0x2d20a
+  0x11880 kind=2 cell=F0C0 callers=0+selector data=byte[4] refsTo=12 pair=AMBIGUOUS flow=FLOW-N/A(selector-only) axes=none
+  0x11894 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x118a0 kind=2 cell=F0D0 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x119b8 kind=3 cell=F0C0/F0C2 callers=0+selector data=byte[7] refsTo=10 pair=AMBIGUOUS flow=FLOW-N/A(selector-only) axes=none | none
+  0x11bc0 kind=3 cell=F0C0/F0C2 callers=0+selector data=byte[7] refsTo=10 pair=AMBIGUOUS flow=FLOW-N/A(selector-only) axes=none | none
+  0x11ccc kind=2 cell=F0C8 callers=2 data=byte[4] refsTo=4 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11cea kind=2 cell=F0C4 callers=0+selector data=undefined refsTo=10 pair=UNIQUE flow=FLOW-N/A(selector-only) axes=none
+  0x11cf8 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d09a
+  0x11d0c kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d09a
+  0x11d38 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d09a
+  0x11d4c kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11d58 kind=4 NOT-A-LOOKUP-HEADER callers=0+selector data=undefined
+  0x11d5a kind=4 NOT-A-LOOKUP-HEADER callers=0+selector data=undefined
+  0x11d62 kind=24 NOT-A-LOOKUP-HEADER callers=0+selector data=undefined
+  0x11d6e kind=24 NOT-A-LOOKUP-HEADER callers=0+selector data=undefined
+  0x11d7a kind=2 cell=F0D0 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-UNIQUE axes=0x2d4a6
+  0x11d86 kind=2 cell=F0C0 callers=2 data=byte[4] refsTo=4 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d192
+  0x11d98 kind=2 cell=F0CA callers=2 data=byte[4] refsTo=4 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11da6 kind=2 cell=F0CA callers=2 data=byte[4] refsTo=4 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11db4 kind=2 cell=F0CA callers=4 data=byte[4] refsTo=8 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11dc2 kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d3ee | 0x2d3fe
+  0x11dec kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d260
+  0x11e3a kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d440
+  0x11e4a kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d130
+  0x11e6a kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d440
+  0x11e7a kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11e86 kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11e94 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11ec8 kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11ed6 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11ee2 kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11ef0 kind=0 NOT-A-LOOKUP-HEADER callers=1 data=byte[4]
+  0x11f16 kind=2 cell=F0C8 callers=2 data=byte[4] refsTo=4 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11f22 kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11f30 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11f3c kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11f4a kind=2 cell=F0C6 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11f5c kind=2 cell=F0C8 callers=1 data=undefined refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x11f64 kind=2 cell=F0C0 callers=3 data=undefined refsTo=6 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d2aa
+  0x11f68 kind=2 cell=F0C0 callers=1 data=byte[2] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d2cc
+  0x11f70 kind=2 cell=F0C0 callers=1 data=undefined refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d0c0
+  0x120d2 kind=3 cell=F0C0/F0C2 callers=0+selector data=byte[7] refsTo=10 pair=AMBIGUOUS flow=FLOW-N/A(selector-only) axes=none | none
+  0x12230 kind=3 cell=F0C0/F0C2 callers=0+selector data=byte[7] refsTo=10 pair=AMBIGUOUS flow=FLOW-N/A(selector-only) axes=none | none
+  0x1238e kind=3 cell=F0C0/F0C2 callers=0+selector data=byte[7] refsTo=10 pair=AMBIGUOUS flow=FLOW-N/A(selector-only) axes=none | none
+  0x1264a kind=3 cell=F0C0/F0C2 callers=0+selector data=byte[7] refsTo=10 pair=AMBIGUOUS flow=FLOW-N/A(selector-only) axes=none | none
+  0x127a8 kind=3 cell=F0C0/F0C2 callers=1 data=undefined refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d74c | 0x2d75a
+  0x127b0 kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x127be kind=2 cell=F0C4 callers=0+selector data=byte[4] refsTo=12 pair=UNIQUE flow=FLOW-N/A(selector-only) axes=none
+  0x127cc kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x127d8 kind=2 cell=F0D0 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x127e4 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d28c
+  0x127ee kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x127fc kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=3 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d490
+  0x12808 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d274
+  0x12816 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d274
+  0x12824 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d274
+  0x12832 kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12840 kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x1284e kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d180
+  0x12858 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d29c
+  0x12860 kind=2 cell=F0D0 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x1286c kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x1288a kind=2 cell=F0CE callers=0+selector data=byte[4] refsTo=12 pair=UNIQUE flow=FLOW-N/A(selector-only) axes=none
+  0x12896 kind=2 cell=F0C8 callers=0+selector data=byte[4] refsTo=10 pair=UNIQUE flow=FLOW-N/A(selector-only) axes=none
+  0x128a2 kind=2 cell=F0CE callers=0+selector data=byte[4] refsTo=13 pair=UNIQUE flow=FLOW-N/A(selector-only) axes=none
+  0x128ae kind=2 cell=F0C8 callers=0+selector data=byte[4] refsTo=10 pair=UNIQUE flow=FLOW-N/A(selector-only) axes=none
+  0x128d2 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x128ea kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12926 kind=2 cell=F0C4 callers=1 data=undefined refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x1292a kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d116
+  0x12938 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12944 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12954 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=3 pair=AMBIGUOUS flow=FLOW-MULTI axes=0x2d1fa,0x2d28c
+  0x1296c kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d146
+  0x1297a kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12986 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12992 kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d4ba | 0x2d4d0
+  0x12a72 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d5be
+  0x12a80 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d596
+  0x12aaa kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d570
+  0x12ad2 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d570
+  0x12aea kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12af8 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d5d6
+  0x12b06 kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d50c | 0x2d530
+  0x12b94 kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d32c | 0x2d356
+  0x12cbc kind=2 cell=F0D4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-UNIQUE axes=0x2d548
+  0x12cd2 kind=2 cell=F0D4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-UNIQUE axes=0x2d548
+  0x12ce8 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12cf4 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12d70 kind=2 cell=F0C0 callers=4 data=undefined refsTo=8 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d09a
+  0x12d74 kind=3 cell=F0C0/F0C2 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d3a8 | 0x2d3c2
+  0x12dd6 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d116
+  0x12de4 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d5ee
+  0x12ea2 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12eae kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12ebc kind=2 cell=F0C4 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x12ece kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636
+  0x12f06 kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636
+  0x12f22 kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636 | 0x2d650
+  0x12f8e kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=3 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636 | 0x2d650
+  0x12ffa kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636 | 0x2d650
+  0x13066 kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636 | 0x2d650
+  0x130d2 kind=3 cell=F0C0/F0C2 callers=1 data=byte[7] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636 | 0x2d650
+  0x1313e kind=2 cell=F0C0 callers=1 data=byte[4] refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d66a
+  0x1319c kind=2 cell=F0C0 callers=1 data=undefined refsTo=3 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d7ca
+  0x131a0 kind=3 cell=F0C0/F0C2 callers=1 data=undefined refsTo=3 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d76e | 0x2d7b0
+  0x131a8 kind=3 cell=F0C0/F0C2 callers=3 data=undefined refsTo=6 pair=AMBIGUOUS flow=FLOW-MULTI axes=0x2d76e,0x2d784 | 0x2d7b0
+  0x131b0 kind=3 cell=F0C0/F0C2 callers=2 data=undefined refsTo=4 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d856 | 0x2d7b0
+  0x131c4 kind=3 cell=F0C0/F0C2 callers=6 data=undefined refsTo=12 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636 | 0x2d650
+  0x131d4 kind=2 cell=F0C8 callers=1 data=byte[4] refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x131e0 kind=2 cell=F0C8 callers=1 data=undefined refsTo=2 pair=UNIQUE flow=FLOW-NONE axes=none
+  0x131fa kind=3 cell=F0C0/F0C2 callers=5 data=byte[7] refsTo=10 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636 | 0x2d650
+  0x13212 kind=2 cell=F0C0 callers=1 data=undefined refsTo=2 pair=AMBIGUOUS flow=FLOW-UNIQUE axes=0x2d636
+  0x132f8 kind=2 cell=F0CC callers=2 data=byte[4] refsTo=4 pair=UNIQUE flow=FLOW-UNIQUE axes=0x1339e
+  0x134e6 kind=2 cell=F0D2 callers=1 data=undefined refsTo=2 pair=UNIQUE flow=FLOW-UNIQUE axes=0x13576
+
+SUMMARY: targets 119, valid headers 114, not headers 5 | pairing by cell: unique 54, ambiguous 60 | by flow: unique 56, multi 2, none 43 | valid headers still untyped 15
+FLOW-NONE means no axis call for that cell was found earlier in the same function: usually a dedicated cell written by a separate update routine (check the out-cell table above).
