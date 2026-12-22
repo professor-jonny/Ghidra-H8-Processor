@@ -1,5 +1,7 @@
 # Hitachi H8/500 Processor Module for Ghidra
 
+Current status, pipeline and where things live: [docs/STATUS.md](docs/STATUS.md).
+
 A Ghidra processor module for the Hitachi H8/500 family, with full support for the **H8/539F**.
 
 These processors are screenprinted as **MH7202** and **MH7203** in Mitsubishi ECUs (RVR X3, Evo5/6, Galant/Legnum, etc.).
@@ -25,7 +27,7 @@ H8/539F-specific work by [professor-jonny](https://github.com/professor-jonny).
   for `H8:BE:32:H8539F`) -- auto-detects function starts from compiler prologue idioms
   (`link FP,#imm`, `stm (reglist),@-SP`) and far-return boundaries (`prts`, `prtd`),
   the automated equivalent of the manual "search for 11 19" technique
-- Setup script (`h8539_ecu_master_setup_new.py`) marks the interrupt vector table
+- Setup script (`h8539_ecu_master_setup.py`) marks the interrupt vector table
   (`0x10000-0x1013F`) as data and auto-creates functions at every unique handler address
   it points to, using the vector table itself rather than pattern/byte searching
 
@@ -78,7 +80,7 @@ Click OK to finish the import, then double-click the file to open it in the Code
 In Ghidra's Script Manager (`Window > Script Manager`), find and run:
 
 ```
-h8539_ecu_master_setup_new.py   (category: MitsubishiECU)
+h8539_ecu_master_setup.py   (category: MitsubishiECU)
 ```
 
 The script presents a GUI dialog for each step so you can toggle them individually.
@@ -164,7 +166,7 @@ h8\data\languages\
     h8538f.pspec        -- H8/538F processor spec
 
 test\
-    h8539_ecu_master_setup_new.py  -- Ghidra script: full ROM setup with GUI (run this first)
+    h8539_ecu_master_setup.py  -- Ghidra script: full ROM setup with GUI (run this first)
     rvr\                -- example ROM files and EcuFlash XMLs
 
 optional\

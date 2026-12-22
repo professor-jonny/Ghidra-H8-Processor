@@ -1,3 +1,21 @@
+CORRECTIONS (added 2026-11-27, read these before the older tables and entries below)
+============================================================
+Several claims in this document were later disproved by the 2026-11-26 logs and by tracing the ROM again. Where a row or paragraph below disagrees with this block, THIS block is newer. Details: todo.md section F (F1-F18), test/rvr/RVR_INVESTIGATION_STATUS.md, and test/mut_reqid_logging_reference.xlsx (rows marked [2026-11-27]).
+
+- 0x21 / F17B IS ENGINE RPM (x*31.25 rpm), not torque. The crank period (F5CA, shifted in from F384) gives F170 = 1,920,000/period and F17A = (F170+4)>>3. rpm = 7,500,000/period. Confirmed against the 2026-11-26 logs. Every "REFUTED, torque-derived" statement about 0x21 / F17A / engine_torque_pct_scale_calc below is wrong (the function is now engine_rpm_calc_f170_f17a_maybe).
+- 0x00-0x03 are NOT load, RPM or airflow. They are the low/high bytes of two 16-bit digital input status words (F0F6 and F0FC), built from the Port B multiplexer samples F0D8-F0DB (MUT B0-B3). The "2-byte" rows (LoadMUT2Byte, RPMMUT2Byte, gmas) are invalid. Which switch is which bit is not identified.
+- 0x4A reads F45D (ISC duty low byte), not a switch-flag byte. 0x49 reads EEE9, a stored fault-flag byte, not an AC relay switch.
+- 0x40-0x49 are the fault flag bytes: current words at EED6.. (IDs 40-44 = EED7, EED9, EEDB, EEDD, EEDF) and stored copies at EEE0.. (IDs 45-49). They are set and cleared by f502_state_table_dispatch (0x27e9c), table at ROM 0x369A, 21 states. Result 1 clears the current bit, result 0 sets the current and stored bit (unless F09A is non-zero). State 3 (EED8 mask 0x01 = MUT 41 / 46 bit 0) is the speed-signal fault: F1EC==0 (no VSS pulse for 200 ticks) with rpm above 3000, load (MUT 1C) above 112 and EF78 at least 120. The other states are not decoded. How the K-line reads the stored codes is not found.
+- 0x2F (speed) = F1E9, the low byte of F1E8, a VSS pulse count per interval. About 1 km/h per count (from the radiator-fan thresholds); not yet checked against a GPS or speedometer. The old Evo factor (2 km/h per count) is wrong.
+- 0x8A = low byte of the TPS word F13E (not Load Error). 0x8B = low byte of the TCL torque target F4AC (not WGDC correction); the F4AC family is the TCL torque-request loop. Names for it are "maybe".
+- 0x86 (F44D, boost solenoid duty) reads 95-100% in every log and 100% on 91 fuel, so it is pegged and does not show the bleed valve state. The pin that switches the valve has not been found.
+- 0x9A = F0E7, the low byte of the output relay flags F0E6 (not FuelPumpSpeed). F0E6 bit 3 drives PCDR bit 3 (bit set = pin low); it is set by knock_octane_f0e6_bit3_gate_dispatch when masked fault bits are set (the speed fault is excluded) or a start-up timer is below its threshold. Pin function unconfirmed.
+- 0x38 / F15F ("Boost (MAP)") is an unused ADC channel (written, never read), not boost; the car has no MAP sensor. The same goes for the MAP/JDMMAP/GMMAP rows.
+- EF6A..EF72 are time counters, not rpm. The rpm_zone / ign_advance / fuel_cut_enable functions that compare them with a ROM byte times 0x14 are start-up and time gates.
+- The ECU's rev-limit fuel cut: fuel_pw_and_airvol_compute (0x29fba) sets F25A bit 5 when the raw crank period F5CA is below ROM word 0x886 (1000 = about 7500 rpm); (F25A & 0x38) != 0 zeroes the base pulse. F25A bits 0-4 are copied from F20E (MUT 1E), so F20E bits 3 and 4 also cut fuel.
+- Hardware note: the Ceddy/Evo ECUs are the same hardware with a different ROM. MUT IDs differ per ROM (Ceddy 0x08/0x0A/0x04 are not the same values here). IDs A4-AF read the port registers FE82..FE97 on both ROMs; B0-B3 are the Port B mux samples (F0D8-F0DB here, F0DE-F0E1 on the Evo5 ROM).
+- Nothing in these corrections has been tested on the car yet.
+
 METHODOLOGY / RECIPE (added 2026-07-22, distilled from what's actually
 worked across sessions -- read this first, especially when starting the
 same kind of investigation on a different ECU/ROM)

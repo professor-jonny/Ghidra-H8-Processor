@@ -454,6 +454,17 @@ H8/539F:
   uses EPROM/masked ROM rather than flash.
 
 ---
+### Added / changed - flag fixes, analyzer updates, stack parameter repair, setup retry (2026-12-22)
+
+**SLEIGH flag fixes** for `cmp:e`, `sub`/`subx`, `addx`, `neg` and `tst` (commit 98cc99c2). A brute-force test of `add`, `sub` and same-size `cmp:g` (register and immediate, byte and word) against all 14 conditional branches found no mismatches. Mixed-size `cmp:g` forms (byte register with word immediate and the reverse) are unconfirmed on hardware; memory-operand forms and other flag instructions are untested.
+
+**Analyzers.** The preserved-register analyzer gained call-graph, no-stack, 32-bit R0:R1 return and saved-register-parameter modes and is enabled by default; the frame-pointer parameter analyzer has a one-shot mode and the corrected stack offset (FP = entry SP - 2). New **H8 Stack Parameter Repair Analyzer**: off by default, dry run on by default; re-packs or appends stack parameters of user-defined signatures from the `@(N,FP)` offsets the code reads; register-bound parameters are only reported.
+
+**Setup script** `h8539_ecu_master_setup.py` now retries any function that fails to decompile as `__stdcall_ns` and undoes the change if it does not help. `H8PortNames.java` added. On fresh imports of 21000011 and 21000012 this brings decompile failures from 3 to 0.
+
+**Docs.** `docs/STATUS.md` added; superseded handovers and closed review files moved to `docs/archive/`. `readme.md` now names the right setup script.
+
+---
 
 ### Fixed — `h8520.pspec`: vector table collision and missing RAM block
 

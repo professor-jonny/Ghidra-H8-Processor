@@ -1,33 +1,35 @@
 ﻿REVIEW INDEX (rewritten 2026-11-12, trimmed 2026-11-17)
 ====================================================================
 There are no review30.md or review31.md files. Superseded or condensed files (review15-28 other than review29, review-calling-convention-regression, the 2026-11-10 and 2026-11-12 handovers, perplexity review.md, todo-r0-r5-displacement-order.md) were removed 2026-11-17; copies are in ..\H8-review-archive.
-Current work list: todo.md (start there), then HANDOVER-2026-11-13.md.
+Current status and where things live: docs/STATUS.md. Work list: todo.md. Superseded handovers and closed reviews are in docs/archive/.
 
 OPEN / LIVE
 - review.md (this file): h8539f Sleigh vs ana.cpp; open items below.
-- review2.md: RVR XML axis/table address verification. Open: items 30-31 follow-ups (see its status note); the old '~50+ untyped functions' item was done by review4/review6.
-- review3.md: far-pointer call-argument fusion. Implemented and submitted as PR #9522 (issue #9450), in upstream triage; works in a patched core (tested 2026-11-17). Status note added at top; the 'IMPLEMENTATION PLAN' title is history.
-- review5.md: axis identity/scaling verification vs live callers.
-- review7.md: CONCAT/extraout audit. All 11 functions checked
+- docs/archive/review2.md: RVR XML axis/table address verification. Open: items 30-31 follow-ups (see its status note); the old '~50+ untyped functions' item was done by review4/review6.
+> NOTE 2026-12-22: review2, 5, 8, 10 and 14 moved to docs/archive/ and their open items consolidated in docs/TABLE_VERIFICATION.md; review3, review4, review6, review7, review9, review11 and review13 were deleted, review12 was merged into review14 and review8 was condensed as obsolete (superseded by the analyzers, PR #9522 and later fixes); recover them from git history if needed. References to them below and in todo.md/source comments are historical.
+
+- review3.md [deleted]: far-pointer call-argument fusion. Implemented and submitted as PR #9522 (issue #9450), in upstream triage; works in a patched core (tested 2026-11-17). Status note added at top; the 'IMPLEMENTATION PLAN' title is history.
+- docs/archive/review5.md: axis identity/scaling verification vs live callers.
+- review7.md [deleted]: CONCAT/extraout audit. All 11 functions checked
   2026-08-09 (10 benign, 1 concerning: tcu_shift_ratio_buffer_update).
-- review8.md: state-table dispatch (f502). Open follow-ups; see the
+- docs/archive/review8.md: state-table dispatch (f502). Open follow-ups; see the
   correction block at the top of that file.
-- review9.md: sci1_colon_frame_dispatch jump table (open).
-- review10.md: axis pairing, table+2 RAM-pointer family (open).
-- review11.md: import-script plan (apparently not implemented; see its status note). review12.md: RVR axis corrections (batches 1-5 done; header = 2 RAM ptrs + count).
-- review13.md: banked addressing. Issue B is PR #9522; Issue A (DP-fold)
+- review9.md [deleted]: sci1_colon_frame_dispatch jump table (open).
+- docs/archive/review10.md: axis pairing, table+2 RAM-pointer family (open).
+- (review11.md [deleted] deleted; docs/archive/review14.md merged into docs/archive/review14.md): RVR axis corrections (batches 1-5 done; header = 2 RAM ptrs + count).
+- review13.md [deleted]: banked addressing. Issue B is PR #9522; Issue A (DP-fold)
   was checked against the manual 2026-08-15.
-- review14.md: TableHeader rollout (open, 7 verification TODOs).
+- docs/archive/review14.md: TableHeader rollout (open, 7 verification TODOs).
 - mut_verification_status.md: MUT actuator-test mapping (open).
 - test/functions_evo5.md, test/functions_w4a51.md: cross-binary lists.
 
 COMPLETE
-- review4.md (return-type audit, 2026-08-05).
-- review6.md (return-type audit part 2). Footnote added 2026-11-17: 4 of its 17 zero-caller functions are real handlers (see review8.md); the other 13 are unchecked.
+- review4.md [deleted] (return-type audit, 2026-08-05).
+- review6.md [deleted] (return-type audit part 2). Footnote added 2026-11-17: 4 of its 17 zero-caller functions are real handlers (see docs/archive/review8.md); the other 13 are unchecked.
 
-CLOSED / HISTORICAL (conclusions in review-summary-2026-11-12.md)
-- review-core-investigations-closed.md: condensed review15-22 and review-calling-convention-regression (register0x0e, auStack_, sat_add_u16, muldiv; all fixed or closed).
-- review-9561-merge-ordering.md: #9561 merge-ordering investigation (cleaned; #9561 fixed upstream).
+CLOSED / HISTORICAL (conclusions in docs/archive/review-summary-2026-11-12.md)
+- docs/archive/review-core-investigations-closed.md: condensed review15-22 and review-calling-convention-regression (register0x0e, auStack_, sat_add_u16, muldiv; all fixed or closed).
+- docs/archive/review-9561-merge-ordering.md: #9561 merge-ordering investigation (cleaned; #9561 fixed upstream).
 - review29: R0-R5 displacement grammar. Final: sign-split hybrid grammar plus <funcptr align="1" /> in the cspec; the 'hybrid grammar hole' was stale project prototypes.
 - review32: stackshift 0 / purge (cleaned; deployed, verified).
 
@@ -183,7 +185,7 @@ Open items
 
 4. 0x20843 reachability -- superseded. Full investigation (isolation tests,
    SleighDebugLogger breakthrough, CP-context lead, #817 corroboration) now
-   lives in review9.md.
+   lives in review9.md [deleted].
 
 
 5. RPM identity -- FINAL STATE (2026-07-15). Best candidate: P54/T2IOC1,
@@ -296,13 +298,13 @@ Open items
 
 9. SP24/FP24/DP/EP page-register banking vs Ghidra's stack-frame analyzer --
    superseded. Full investigation (SP/FP fix, EP/DP constresolve limits,
-   R0:R1 revert) now lives in review9.md.
+   R0:R1 revert) now lives in review9.md [deleted].
 
 10. "Unable to track spacebase fully for stack" warning -- STATUS: real
     mechanism identified via live pcode inspection; no fix implemented yet;
     not upstream-filing material (same general class as Ghidra's own x86-16
     issues #817/#5199).
-    UPDATE 2026-11-17: the list of 18 functions below predates the cspec/purge work. The 2026-11-08 clean check (review32.md) counted 16 functions with this warning, all isr_* handlers, plus 9 with "may have set the stack pointer" (entry/boot code). The math helpers in the list (muldiv_*, div_*, sat_*, axis_*) are therefore no longer expected to warn; not re-checked function by function. The untried callotherfixup idea for spSegment is not recorded as tried anywhere.
+    UPDATE 2026-11-17: the list of 18 functions below predates the cspec/purge work. The 2026-11-08 clean check (docs/archive/review32.md) counted 16 functions with this warning, all isr_* handlers, plus 9 with "may have set the stack pointer" (entry/boot code). The math helpers in the list (muldiv_*, div_*, sat_*, axis_*) are therefore no longer expected to warn; not re-checked function by function. The untried callotherfixup idea for spSegment is not recorded as tried anywhere.
 
     Affects at least 18 structurally-unrelated functions: isr_sci1_eri,
     isr_tpu5_tci5u, isr_tpu5_tgi5a_sci1_rx_poll,
@@ -418,7 +420,7 @@ Open items
         short/irregular byte patterns that could be small data tables
         (flash constants) rather than code, not confidently classified
         either way.
-    UPDATE 2026-11-17: of the gaps listed above as unresolved, 0x20208-0x202b1 and 0x2031e-0x2036c now lie inside sci1_boot_cmd_dispatch (0x2016e-0x2036c, body fixed; see review9.md), and 0x20a14-0x20a7f is flash_region_classify_table (data, 96 bytes 0x20a14-0x20a73; review9.md). Still unclassified: 0x20747-0x20771, 0x2077d-0x2077e, 0x20134-0x2014b.
+    UPDATE 2026-11-17: of the gaps listed above as unresolved, 0x20208-0x202b1 and 0x2031e-0x2036c now lie inside sci1_boot_cmd_dispatch (0x2016e-0x2036c, body fixed; see review9.md [deleted]), and 0x20a14-0x20a7f is flash_region_classify_table (data, 96 bytes 0x20a14-0x20a73; review9.md [deleted]). Still unclassified: 0x20747-0x20771, 0x2077d-0x2077e, 0x20134-0x2014b.
     RESOLVED 2026-07-23: 0x149a7-0x149c7 (33b) and 0x276d3-0x276fa (40b),
     the two residual slivers left by the two partial fixes above -- same
     dry-run-create-verify method as the rest of this pass. Both raw byte
@@ -496,17 +498,17 @@ Open items
     text) if higher precision is ever needed here.
 
 14. DP-banked CONCAT decompiler noise -- concluded done, but related
-    return-type/CONCAT cleanup work continues in review4.md, review6.md,
-    and review7.md.
+    return-type/CONCAT cleanup work continues in review4.md [deleted], review6.md [deleted],
+    and review7.md [deleted].
 
 15. Prototype-pass CONCAT/extraout_/unaff_ regression -- superseded. Full
     investigation and remaining call-site CONCAT/extraout artifact audit
-    now live in review7.md.
+    now live in review7.md [deleted].
 
 
 ADDENDUM to item 4 -- superseded. The 0x20843/SP-segmented-EA/CP-context
 investigation (isolation tests, SleighDebugLogger breakthrough, #817
-corroboration) now continues in review9.md.
+corroboration) now continues in review9.md [deleted].
 
 ----------------------------------------------------------------------------------
 17. Idle Stepper Look-up Table XML address bug -- FIXED (2026-07-27). Both
@@ -544,9 +546,9 @@ corroboration) now continues in review9.md.
 
 18. table_lookup_interp parameter binding + call-site argument visibility --
     superseded. Full investigation, fixes, and the cspec-driven far-pointer
-    call-argument fusion plan now live in review3.md.
+    call-argument fusion plan now live in review3.md [deleted].
 
-19. DAT_0001f1fe status/DTC-validity flags word -- OPEN, started 2026-08-17. [STATUS 2026-11-17: still open; no later progress recorded. bit1/bit5/bit6 helper functions are named in review8.md's state table.]
+19. DAT_0001f1fe status/DTC-validity flags word -- OPEN, started 2026-08-17. [STATUS 2026-11-17: still open; no later progress recorded. bit1/bit5/bit6 helper functions are named in docs/archive/review8.md's state table.]
     Picked as the highest-traffic item among the 7 DAT_ globals reopened in
     item 13 above (60+ xrefs across ~40 functions when this work began --
     fueling, ISC, ignition, O2 sensor, EGR, knock/octane, DTC status).
@@ -566,7 +568,7 @@ corroboration) now continues in review9.md.
       i.e. bit3 has at least two independent consumers (DTC builder +
       fueling gate), not a single-purpose flag.
     - bit5: confirmed via f1fe_bit5_clear_reset_f09a_check (0x28151), part of
-      f502_state_table_dispatch state 9 (already documented, see review8.md
+      f502_state_table_dispatch state 9 (already documented, see docs/archive/review8.md
       and the H8StateTableDispatchAnalyzer batch). Returns bit5-clear as a
       bool; when bit5 IS set, also clears DAT_0001f09a -- cooperates with
       state 8's f1fe_f00c_timer_calc_gate_check, which only READS f09a,
@@ -653,7 +655,7 @@ Ghidra restart is required before testing, not just steps 2-4.
 18 (continuation) -- superseded. The EP-input SEGMENTOP limitation, the
 table_lookup_interp/table_lookup_indexed/table_3axis_interp_triple
 param-storage fixes, and the #817-style far-pointer/call-site annotation
-work are now tracked in review3.md (cspec-driven far-pointer call-argument
+work are now tracked in review3.md [deleted] (cspec-driven far-pointer call-argument
 fusion plan).
 
 SESSION 2026-08-07: MUT DISPATCH/PACK-AND-SEND TRACE, METHODOLOGY

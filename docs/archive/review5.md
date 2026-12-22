@@ -19,13 +19,13 @@ entries and a similar count of Y-Axis entries, several of which already
 show internal self-contradictions on inspection alone (see SEEDS section
 below) before any ROM tracing has even happened.
 
-Prerequisite now satisfied: review4.md's return-type audit of
+Prerequisite now satisfied: review4.md [deleted]'s return-type audit of
 table_lookup_interp/axis_lookup_interp/table_lookup_indexed/
 table_read_indexed callers is COMPLETE (2026-08-05, 15 genuine fixes
 landed). Real callers of these four primitives should now decompile with
 correct return types, so tracing "what does this axis actually feed"
 should surface real comparisons/RAM writes instead of being obscured by
-bare-void noise. Read review4.md first if a caller here still looks wrong
+bare-void noise. Read review4.md [deleted] first if a caller here still looks wrong
 -- check whether it was one of the 15 fixed, or still open.
 
 --------------------------------------------------------------------
@@ -514,7 +514,7 @@ leads that something is actually wrong, not just unverified.
       status bit. This is NOT a 2D-table-with-axis read at all, and not
       obviously related to "Boost Limit vs RPM". Also checked
       table_lookup_indexed/table_read_indexed callers (the two other
-      lookup primitives from review4.md) -- none of their 24 combined
+      lookup primitives from review4.md [deleted]) -- none of their 24 combined
       callers have suggestive names or were checked byte-for-byte yet
       (stopped here rather than brute-force all 24 without better reason
       to suspect one). Two live possibilities, genuinely undecided: (1)
@@ -1339,7 +1339,7 @@ struct with optional fields, and they belong to two different roles:
      before fully trusting the "y_ptr = RAM pointer, Y-axis result cell"
      description as originally written.
 
-table_lookup_indexed/table_read_indexed (the other two review4.md
+table_lookup_indexed/table_read_indexed (the other two review4.md [deleted]
 primitives) do NOT introduce a new record shape -- both are pure
 index-resolving wrappers around table_lookup_interp/a raw array read,
 keyed off DAT_0001f1fc & 7, and hand off to the same table_2d_record-style
