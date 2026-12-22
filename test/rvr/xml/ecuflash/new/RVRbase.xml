@@ -143,7 +143,7 @@
 	<scaling name="Hex16" units="hex" toexpr="x" frexpr="x" format="%04X" min="0" max="65535" inc="1" storagetype="uint16" endian="big"/>
 	<scaling name="Hex8" units="hex" toexpr="x" frexpr="x" format="%02X" min="0" max="255" inc="1" storagetype="uint8" endian="big"/>
 	<scaling name="ISCVSteps" units="Steps" toexpr="x" frexpr="x" format="%.0f" min="0" max="255" inc="1" storagetype="uint8" endian="big"/>
-	<scaling name="ISCVSteps16" units="Steps" toexpr="x" frexpr="x" format="%.0f" min="0" max="255" inc="1" storagetype="uint16" endian="big"/>
+	<scaling name="ISCVSteps16" units="Steps" toexpr="x" frexpr="x" format="%.0f" min="0" max="512" inc="1" storagetype="uint16" endian="big"/>
 	<scaling name="ISCV_AX2_8" units="% Demand" toexpr="x*100/255" frexpr="x*255/100" format="%.1f" min="0" max="200" inc="0.5" storagetype="uint8" endian="big"/>
 	<scaling name="ISCV_AX2_16" units="% Demand" toexpr="x*100/255" frexpr="x*255/100" format="%.1f" min="0" max="200" inc="0.5" storagetype="uint16" endian="big"/>
 	<scaling name="Injector scale + 10%" units="CC/min" toexpr="30240/x" frexpr="30240/x" format="%.0f" min="1" max="1000" inc="10" storagetype="uint16" endian="big"/>
@@ -154,7 +154,7 @@
 	<scaling name="InjectorScaling" units="cc/min" toexpr="29241/x" frexpr="29241/x" format="%.0f" min="1" max="1000" inc="10" storagetype="uint16" endian="big"/>
 	<scaling name="L/Hz" units="L/Hz" toexpr="x*.0007" frexpr="x/.0007" format="%.4f" min="0" max="800" inc="0.0001" storagetype="uint8" endian="big"/>
 	<scaling name="Load" units="%" toexpr="x*10/32" frexpr="x*32/10" format="%.0f" min="0" max="300" inc="1" storagetype="uint16" endian="big"/>
-	<scaling name="Load16" units="units" toexpr="x*5/8" frexpr="x*8/5" format="%.1f" min="0" max="100" inc="1" storagetype="uint16" endian="big"/>
+	<scaling name="Load16" units="units" toexpr="x*5/8" frexpr="x*8/5" format="%.1f" min="0" max="200" inc="1" storagetype="uint16" endian="big"/>
 	<scaling name="Load8" units="%" toexpr="x*5/8" frexpr="x*8/5" format="%.1f" min="0" max="160" inc="1" storagetype="uint8" endian="big"/>
 	<!-- 2026-08-14 [Ghidra] New scaling, TCU-specific. RVR is the only platform in this project
 	     with TCU code, so this axis had no in-project precedent to match against existing
@@ -175,6 +175,15 @@
 	<scaling name="Percent (128)" units="%" toexpr="x/1.28" frexpr="x*1.28" format="%.0f" min="0" max="100" inc="1" storagetype="uint8" endian="big"/>
 	<scaling name="Percent (256)" units="Trim %" toexpr="x/2.55" frexpr="x*2.55" format="%.0f" min="0" max="100" inc="0.39" storagetype="uint8" endian="big"/>
 	<scaling name="RPM" units="RPM" toexpr="x*1000/256" frexpr="x*256/1000" format="%.0f" min="0" max="11000" inc="50" storagetype="uint16" endian="big"/>
+	<scaling name="IdleSpeed16" units="RPM" toexpr="x*125/16" frexpr="x*16/125" format="%.0f" min="0" max="8000" inc="50" storagetype="uint16" endian="big"/>
+	<scaling name="Trim16" units="%" toexpr="x*100/128" frexpr="x*128/100" format="%.1f" min="0" max="200" inc="1" storagetype="uint16" endian="big"/>
+	<scaling name="Sec5ms" units="s" toexpr="x*0.005" frexpr="x/0.005" format="%.3f" min="0" max="328" inc="0.005" storagetype="uint16" endian="big"/>
+	<scaling name="Sec25ms" units="s" toexpr="x*0.025" frexpr="x/0.025" format="%.3f" min="0" max="1639" inc="0.025" storagetype="uint16" endian="big"/>
+	<scaling name="Sec50ms" units="s" toexpr="x*0.05" frexpr="x/0.05" format="%.3f" min="0" max="3277" inc="0.05" storagetype="uint16" endian="big"/>
+	<scaling name="Sec100ms" units="s" toexpr="x*0.1" frexpr="x/0.1" format="%.3f" min="0" max="6554" inc="0.1" storagetype="uint16" endian="big"/>
+	<scaling name="Sec500ms" units="s" toexpr="x*0.5" frexpr="x/0.5" format="%.3f" min="0" max="32768" inc="0.5" storagetype="uint16" endian="big"/>
+	<scaling name="Sec20x25ms" units="s" toexpr="x*0.5" frexpr="x/0.5" format="%.3f" min="0" max="32768" inc="0.5" storagetype="uint16" endian="big"/>
+	<scaling name="Sec80x50ms" units="s" toexpr="x*4" frexpr="x/4" format="%.3f" min="0" max="262141" inc="4" storagetype="uint16" endian="big"/>
 	<scaling name="RPM8" units="RPM" toexpr="x*125/16" frexpr="x*16/125" format="%.0f" min="0" max="2000" inc="50" storagetype="uint8" endian="big"/>
 	<scaling name="RPMLimit" units="RPM" toexpr="7500000/x" frexpr="7500000/x" format="%.0f" min="0" max="9000" inc="60" storagetype="uint16" endian="big"/>
 	<scaling name="RPMPerMPH" units="RPM/MPH" toexpr="x/22.6" frexpr="22.6*x" format="%.0f" min="0" max="3000" inc="5" storagetype="uint16" endian="big"/>
@@ -200,12 +209,14 @@
 	<scaling name="uint16" units="units" toexpr="x" frexpr="x" format="%.0f" min="0" max="65535" inc="1" storagetype="uint16" endian="big"/>
 	<scaling name="uint8" units="units" toexpr="x" frexpr="x" format="%.0f" min="0" max="255" inc="1" storagetype="uint8" endian="big"/>
 
-	<!-- 2026-11-21 [Ghidra] all addressed tables (TCU block, MUT table, SCALING_TABLE holding pen) were moved to 21000011_1997-2001_RVR_X3_Mt__4g63t_new.corrected.xml. This base now holds scaling definitions only. -->
+	<!-- 2026-11-21 [Ghidra] all addressed tables (TCU block, MUT table, SCALING_TABLE holding pen) were moved to 21000011_1997-2001_RVR_X3_Mt__4g63t_dev.xml. This base now holds scaling definitions only. -->
 
 	<scaling name="Percent128" units="%" toexpr="x*100/128" frexpr="x*128/100" format="%.0f" min="0" max="199" inc="1" storagetype="uint8" endian="big"/>
 	<scaling name="Percent128_16bit" units="%" toexpr="x*100/128" frexpr="x*128/100" format="%.0f" min="0" max="199" inc="1" storagetype="uint16" endian="big"/>
 	<scaling name="CoilTimeMs" units="mSec" toexpr="x*64/1000" frexpr="x*1000/64" format="%.3f" min="0" max="16" inc="0.064" storagetype="uint8" endian="big"/>
 	<scaling name="DegreesOffset128" units="degrees" toexpr="x-128" frexpr="x+128" format="%.0f" min="-128" max="127" inc="1" storagetype="uint8" endian="big"/>
+	<scaling name="TempC_int8" units="Celsius" toexpr="x" frexpr="x" format="%.0f" min="-50" max="127" inc="1" storagetype="int8" endian="big"/>
+	<scaling name="Volts10bit16" units="Volts" toexpr="x*5/1024" frexpr="x*1024/5" format="%.3f" min="0" max="5" inc="0.005" storagetype="uint16" endian="big"/>
 	<scaling name="TempC8" units="Celsius" toexpr="x-40" frexpr="x+40" format="%.0f" min="-40" max="215" inc="1" storagetype="uint8" endian="big"/>
 	<scaling name="Fraction255" units="%" toexpr="x*100/255" frexpr="x*255/100" format="%.0f" min="0" max="100" inc="1" storagetype="uint8" endian="big"/>
 	<scaling name="Load8_16bit" units="%" toexpr="x*5/8" frexpr="x*8/5" format="%.1f" min="0" max="160" inc="0.625" storagetype="uint16" endian="big"/>

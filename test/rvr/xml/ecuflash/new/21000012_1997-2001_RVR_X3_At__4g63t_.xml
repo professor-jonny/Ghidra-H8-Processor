@@ -33,8 +33,9 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 	<!-- ===== FUEL - RVR MT specific addresses ===== -->
 
 	<table name="Limp Home - TPS Table" category="Fuel" address="11dc9" type="3D" level="2" swapxy="true" scaling="uint8">
-		<table name="TPS" address="2d3f8" type="X Axis" elements="5" scaling="Volts16"/>
-		<table name="RPM" address="2d3ee" type="Y Axis" elements="5" scaling="RPM"/>
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d3f8 (5), @2d3ee (5). -->
+		<table name="Axis1 (RPM)" address="2d3f4" type="X Axis" elements="5" scaling="RPM"/>
+		<table name="Throttle Position + trim (F0BA)" address="2d404" type="Y Axis" elements="7" scaling="TPS Percent"/>
 	</table>
 
 	<table name="Decel Fuel Cut Resume RPM Offset" category="Fuel" address="11cd0" type="2D" level="2" scaling="RPM8">
@@ -45,23 +46,27 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		<table name="Engine Temp" address="2d42e" type="X Axis" elements="9" scaling="Temp"/>
 	</table>
 
-	<table name="Decel Fuel Cut Delay - Neutral A/C Off" category="Fuel" address="128f6" type="2D" level="2" scaling="uint8">
-		<table name="Engine Load" address="2d3fe" type="X Axis" elements="7" scaling="Load"/>
+	<table name="Decel Fuel Cut Delay - Neutral A/C Off" category="Fuel" address="128fa" type="2D" level="2" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d3fe (7). -->
+		<table name="TPS" address="2d3e0" type="X Axis" elements="7" scaling="TPS Percent"/>
 	</table>
 
-	<table name="Decel Fuel Cut Delay - In Gear A/C Off" category="Fuel" address="12902" type="2D" level="2" scaling="uint8">
-		<table name="Engine Load" address="2d3fe" type="X Axis" elements="7" scaling="Load"/>
+	<table name="Decel Fuel Cut Delay - In Gear A/C Off" category="Fuel" address="12906" type="2D" level="2" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d3fe (7). -->
+		<table name="TPS" address="2d3e0" type="X Axis" elements="7" scaling="TPS Percent"/>
 	</table>
 
-	<table name="Decel Fuel Cut Delay - Neutral A/C On" category="Fuel" address="1290e" type="2D" level="2" scaling="uint8">
-		<table name="Engine Load" address="2d3fe" type="X Axis" elements="7" scaling="Load"/>
+	<table name="Decel Fuel Cut Delay - Neutral A/C On" category="Fuel" address="12912" type="2D" level="2" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d3fe (7). -->
+		<table name="TPS" address="2d3e0" type="X Axis" elements="7" scaling="TPS Percent"/>
 	</table>
 
-	<table name="Decel Fuel Cut Delay - In Gear A/C On" category="Fuel" address="1291a" type="2D" level="2" scaling="uint8">
-		<table name="Engine Load" address="2d3fe" type="X Axis" elements="7" scaling="Load"/>
+	<table name="Decel Fuel Cut Delay - In Gear A/C On" category="Fuel" address="1291e" type="2D" level="2" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d3fe (7). -->
+		<table name="TPS" address="2d3e0" type="X Axis" elements="7" scaling="TPS Percent"/>
 	</table>
 
-	<table name="Decel Fuel Cut Ignition Retard" category="Fuel" address="1292a" type="2D" level="2" scaling="Timing">
+	<table name="Decel Fuel Cut Ignition Retard" category="Fuel" address="1292e" type="2D" level="2" scaling="Timing">
 		<table name="Engine Speed" address="2d11c" type="X Axis" elements="10" scaling="RPM"/>
 	</table>
 
@@ -69,15 +74,16 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		<table name="Temp" address="2d446" type="X Axis" elements="11" scaling="Temp"/>
 	</table>
 
-	<table name="Post Start Enrich Trim vs Load" category="Fuel" address="11d86" type="2D" level="2" scaling="Percent (128)">
-		<table name="Load" address="2d35e" type="X Axis" elements="14" scaling="Load"/>
+	<table name="Post Start Enrich Trim vs Load" category="Fuel" address="11d8a" type="2D" level="2" scaling="Percent (128)">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d35e (14). -->
+		<table name="Load" address="2d198" type="X Axis" elements="14" scaling="Load"/>
 	</table>
 
-	<table name="Post Start Enrich Decay Multiplier" category="Fuel" address="11d98" type="2D" level="2" scaling="EnrichmentAdj">
+	<table name="Post Start Enrich Decay Multiplier" category="Fuel" address="11d9c" type="2D" level="2" scaling="EnrichmentAdj">
 		<table name="Time" address="2d42e" type="X Axis" elements="9" scaling="Temp"/>
 	</table>
 
-	<table name="Post Start Enrichment" category="Fuel" address="11da6" type="2D" level="2" scaling="uint8">
+	<table name="Post Start Enrichment" category="Fuel" address="11daa" type="2D" level="2" scaling="uint8">
 		<table name="Engine Temp" address="2d42e" type="X Axis" elements="9" scaling="Temp"/>
 	</table>
 
@@ -97,40 +103,46 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		<table name="RPM" address="2d332" type="Y Axis" elements="18" scaling="RPM"/>
 	</table>
 
-	<table name="Knock Control Above Load" category="Timing" address="12832" type="2D" level="2" scaling="Load8">
-		<table name="Engine Load" address="2d2e6" type="X Axis" elements="10" scaling="RPM"/>
+	<table name="Knock Control Above Load" category="Timing" address="12836" type="2D" level="2" scaling="Load8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d2e6 (10). -->
+		<table name="RPM" address="2d086" type="X Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Octane Control Above Load" category="Timing" address="12840" type="2D" level="2" scaling="Load8">
-		<table name="Engine Load" address="2d2e6" type="X Axis" elements="10" scaling="RPM"/>
+	<table name="Octane Control Above Load" category="Timing" address="12844" type="2D" level="2" scaling="Load8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d2e6 (10). -->
+		<table name="RPM" address="2d086" type="X Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Ignition Coil Charge Time - Normal" category="Timing" address="12808" type="2D" level="2" scaling="uint8">
+	<table name="Ignition Coil Charge Time - Normal" category="Timing" address="1280c" type="2D" level="2" scaling="uint8">
 		<table name="Battery" address="2d27a" type="X Axis" elements="9" scaling="BatteryVoltage"/>
 	</table>
 
-	<table name="Ignition Coil Charge Time - Alt" category="Timing" address="12816" type="2D" level="4" scaling="uint8">
+	<table name="Ignition Coil Charge Time - Alt" category="Timing" address="1281a" type="2D" level="4" scaling="uint8">
 		<table name="Battery" address="2d27a" type="X Axis" elements="9" scaling="BatteryVoltage"/>
 	</table>
 
-	<table name="Ignition Trim vs Eng Temp" category="Timing" address="127b0" type="2D" level="3" scaling="Enrich">
-		<table name="Engine Temp" address="2d418" type="X Axis" elements="8" scaling="Temp"/>
+	<table name="Ignition Trim vs Eng Temp" category="Timing" address="127b4" type="2D" level="3" scaling="Enrich">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d418 (8). -->
+		<table name="RPM" address="2d086" type="X Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Ignition Trim vs Air Temp" category="Timing" address="127be" type="2D" level="3" scaling="Enrich">
-		<table name="Air Temp" address="2d418" type="X Axis" elements="8" scaling="Temp"/>
+	<table name="Ignition Trim vs Air Temp" category="Timing" address="127c2" type="2D" level="3" scaling="Enrich">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d418 (8). -->
+		<table name="RPM" address="2d086" type="X Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Ignition Trim - Baro" category="Timing" address="127e4" type="2D" level="2" scaling="Enrich">
-		<table name="Baro Press." address="2d28c" type="X Axis" elements="5" scaling="Load16"/>
+	<table name="Ignition Trim - Baro" category="Timing" address="127e8" type="2D" level="2" scaling="Enrich">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d28c (5). -->
+		<table name="Baro Press." address="2d292" type="X Axis" elements="5" scaling="Load16"/>
 	</table>
 
-	<table name="Ignition Trim vs Air Temp Active Above Load" category="Timing" address="127ee" type="2D" level="3" scaling="Load8">
+	<table name="Ignition Trim vs Air Temp Active Above Load" category="Timing" address="127f2" type="2D" level="3" scaling="Load8">
 		<table name="Engine Speed" address="2d086" type="X Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Warmup Ignition Control vs Eng Temp" category="Timing" address="127cc" type="2D" level="2" scaling="Percent (256)">
-		<table name="Engine Temp" address="2d490" type="X Axis" elements="8" scaling="Temp"/>
+	<table name="Warmup Ignition Control vs Eng Temp" category="Timing" address="127d0" type="2D" level="2" scaling="Percent (256)">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d490 (8). -->
+		<table name="Engine Temp" address="2d418" type="X Axis" elements="8" scaling="Temp"/>
 	</table>
 
 	<table name="Idle Stability Timing Control" category="Timing" address="10ae4" type="2D" level="2" scaling="uint16">
@@ -143,35 +155,41 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 
 	<!-- ===== ISCV - RVR MT specific addresses ===== -->
 
-	<table name="Desired ISCV initial step position with AC on-Drive" category="ISCV Control" address="128c6" type="2D" level="4" scaling="ISCVSteps">
-		<table name="Engine Temp" address="2d418" type="Y Axis" elements="8" scaling="Temp"/>
+	<table name="Desired ISCV initial step position with AC on-Drive" category="ISCV Control" address="128ca" type="2D" level="4" scaling="ISCVSteps">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d418 (8). -->
+		<table name="Engine Temp" address="2d462" type="Y Axis" elements="8" scaling="Temp"/>
 	</table>
 
-	<table name="Idle Post Start Step Incr vs Air Temp" category="Idle" address="12938" type="2D" level="3" scaling="ISCVSteps">
-		<table name="Air temp" address="2d4c0" type="X Axis" elements="8" scaling="Temp"/>
+	<table name="Idle Post Start Step Incr vs Air Temp" category="Idle" address="1293c" type="2D" level="3" scaling="ISCVSteps">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d4c0 (8). -->
+		<table name="Engine Temp" address="2d418" type="X Axis" elements="8" scaling="Temp"/>
 	</table>
 
-	<table name="Idle Post Start Decay Time" category="Idle" address="12944" type="2D" level="3" scaling="uint8">
-		<table name="Air Temp" address="2d4c0" type="X Axis" elements="8" scaling="Temp"/>
+	<table name="Idle Post Start Decay Time" category="Idle" address="12948" type="2D" level="3" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d4c0 (8). -->
+		<table name="Engine Temp" address="2d418" type="X Axis" elements="8" scaling="Temp"/>
 	</table>
 
-	<table name="Idle Error Correction - Neutral" category="Idle" address="1295e" type="2D" level="3" scaling="ISCVSteps">
-		<table name="Error" address="2d536" type="X Axis" elements="9" scaling="RPM"/>
+	<table name="Idle Error Correction - Neutral" category="Idle" address="12962" type="2D" level="3" scaling="ISCVSteps">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d536 (9). -->
+		<table name="Error" address="2d14c" type="X Axis" elements="9" scaling="IdleSpeed16"/>
 	</table>
 
-	<table name="Idle Error Correction - Drive AC On" category="Idle" address="1296c" type="2D" level="3" scaling="uint8">
-		<table name="Error" address="2d536" type="X Axis" elements="9" scaling="RPM"/>
+	<table name="Idle Error Correction - Drive AC On" category="Idle" address="12970" type="2D" level="3" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d536 (9). -->
+		<table name="Error" address="2d14c" type="X Axis" elements="9" scaling="IdleSpeed16"/>
 	</table>
 
-	<table name="Idle Stepper Look-up Table" category="ISCV Control" address="12992" type="3D" scaling="ISCVSteps">
+	<table name="Idle Stepper Look-up Table" category="ISCV Control" address="12999" type="3D" scaling="ISCVSteps">
 		<table name="Coolant Temp" address="2d4c0" type="X Axis" elements="8" scaling="uint16"/>
 		<table name="ISCV Demand" address="2d4d6" type="Y Axis" elements="27" scaling="ISCV_AX2_16"/>
 	</table>
 
 	<!-- ===== LEAN SPOOL - RVR MT ===== -->
 
-	<table name="Lean Spool Trailing Time - Rich Side" category="Lean Spool" address="11db4" type="2D" level="2" scaling="uint8">
-		<table name="RPM" address="2d2e6" type="X Axis" elements="14" scaling="RPM"/>
+	<table name="Lean Spool Trailing Time - Rich Side" category="Lean Spool" address="11db8" type="2D" level="2" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d2e6 (14). -->
+		<table name="Engine Temp" address="2d42e" type="X Axis" elements="9" scaling="Temp"/>
 	</table>
 
 	<table name="Lean Spool Start RPM" category="Lean Spool" address="109e4" type="1D" level="2" scaling="RPMStatLimit"/>
@@ -184,8 +202,9 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 
 	<table name="Octane Above to Enable Boost Control" category="Turbo" address="10dfd" type="1D" level="2" scaling="Percent (256)"/>
 
-	<table name="Max Total Upward WGDC Correction vs TPS" category="Turbo" address="12a72" type="2D" level="2" scaling="DynamicBoost">
-		<table name="TPS" address="2d3c8" type="X Axis" elements="9" scaling="TPS Percent"/>
+	<table name="Max Total Upward WGDC Correction vs TPS" category="Turbo" address="12a76" type="2D" level="2" scaling="DynamicBoost">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d3c8 (9). -->
+		<table name="TPS" address="2d5c4" type="X Axis" elements="9" scaling="TPS Percent"/>
 	</table>
 
 	<table name="High Octane Fuel Map 1" category="Fuel" address="119bf" type="3D" level="3" swapxy="true" scaling="AFR">
@@ -208,19 +227,23 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		<table name="RPM" address="2d2b0" type="Y Axis" elements="14" scaling="RPM"/>
 	</table>
 
+	<!-- 2026-12-23 [Ghidra] REMOVED from the editor: this address is inside another table in the AT ROM, so editing it would corrupt that table. Correct address not established. Original entry kept below.
 	<table name="Injector Battery Voltage Latency Compensation" category="Fuel" address="128a7" type="2D" level="2" scaling="InjectorLatency">
 		<table name="Battery Voltage" address="2d260" type="Y Axis" elements="7" scaling="BatteryVoltage"/>
 	</table>
+	-->
 
+	<!-- 2026-12-23 [Ghidra] REMOVED from the editor: this address is inside another table in the AT ROM, so editing it would corrupt that table. Correct address not established. Original entry kept below.
 	<table name="Accel Enrichment" category="Fuel" address="11cb5" type="2D" level="2" scaling="EnrichmentAdj">
 		<table name="RPM" address="2d68a" type="Y Axis" elements="10" scaling="RPM"/>
 	</table>
+	-->
 
-	<table name="Open Loop Load # 1" category="Fuel" address="11d24" type="2D" level="2" scaling="Load8">
+	<table name="Open Loop Load # 1" category="Fuel" address="11d28" type="2D" level="2" scaling="Load8">
 		<table name="RPM" address="2d0a0" type="Y Axis" elements="16" scaling="RPM"/>
 	</table>
 
-	<table name="Open Loop Load # 2" category="Fuel" address="11d38" type="2D" level="2" scaling="Load8">
+	<table name="Open Loop Load # 2" category="Fuel" address="11d3c" type="2D" level="2" scaling="Load8">
 		<table name="RPM" address="2d0a0" type="Y Axis" elements="16" scaling="RPM"/>
 	</table>
 
@@ -228,7 +251,7 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		<table name="RPM" address="2d0a0" type="Y Axis" elements="16" scaling="RPM"/>
 	</table>
 
-	<table name="Open Loop Throttle High Load" category="Fuel" address="11d0c" type="2D" level="2" scaling="ThrottleVoltage">
+	<table name="Open Loop Throttle High Load" category="Fuel" address="11d10" type="2D" level="2" scaling="ThrottleVoltage">
 		<table name="RPM" address="2d0a0" type="Y Axis" elements="16" scaling="RPM"/>
 	</table>
 
@@ -240,13 +263,15 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		<table name="Load" address="2d21e" type="Y Axis" elements="21" scaling="uint16"/>
 	</table>
 
-	<table name="MAF Smoothing Table" category="Air" address="1181a" type="2D" level="3" scaling="AirFlow8">
+	<table name="MAF Smoothing Table" category="Air" address="1181e" type="2D" level="3" scaling="AirFlow8">
 		<table name="Load" address="2d21e" type="Y Axis" elements="21" scaling="uint16"/>
 	</table>
 
+	<!-- 2026-12-23 [Ghidra] REMOVED from the editor: 2af78 is program code, not a table.
 	<table name="Air Temperature Compensation" category="Air" address="2af78" type="2D" level="3" flipy="true" scaling="uint8">
 		<table name="Degrees" address="2d3ca" type="Y Axis" elements="8" scaling="Temp"/>
 	</table>
+	-->
 
 	<table name="Barometric Pressure Compensation" category="Air" address="11847" type="3D" level="3" swapxy="true" scaling="BoostBar">
 		<table name="Atmosphere Pressure" address="2d210" type="X Axis" elements="4" scaling="Load16"/>
@@ -272,17 +297,20 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		<table name="RPM" address="2d332" type="Y Axis" elements="18" scaling="RPM"/>
 	</table>
 
+	<!-- 2026-12-23 [Ghidra] REMOVED from the editor: this address is inside another table in the AT ROM, so editing it would corrupt that table. Correct address not established. Original entry kept below.
 	<table name="Warmup Retard" category="Timing" address="12500" type="3D" level="1" scaling="Enrich">
 		<table name="Load" address="2d382" type="X Axis" elements="19" scaling="Load"/>
 		<table name="RPM" address="2d332" type="Y Axis" elements="17" scaling="RPM"/>
 	</table>
+	-->
 
 	<table name="Rev Limit" category="Limits" address="10886" type="1D" level="1" scaling="RPMLimit"/>
 
 	<table name="Stationary Rev Limit" category="Limits" address="10872" type="1D" level="1" scaling="RPMStatLimit"/>
 
 	<table name="Boost Limit" category="Limits" address="11cee" type="2D" level="2" scaling="LoadBoost">
-		<table name="RPM" address="2d100" type="Y Axis" elements="10" scaling="RPM"/>
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d100 (10). -->
+		<table name="RPM" address="2d086" type="Y Axis" elements="10" scaling="RPM"/>
 	</table>
 
 	<table name="Speed Limit" category="Limits" address="10888" type="2D" level="2" scaling="VehicleSpeed">
@@ -294,23 +322,26 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 
 	<table name="Timing Retard Limit" category="Limits" address="10ad4" type="1D" level="1" scaling="uint16"/>
 
-	<table name="Desired ISCV intial step position with AC off-Neutral" category="ISCV Control" address="128a2" type="2D" level="2" scaling="ISCVSteps">
+	<table name="Desired ISCV intial step position with AC off-Neutral" category="ISCV Control" address="128a6" type="2D" level="2" scaling="ISCVSteps">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d418 (8). -->
+		<table name="Engine Temp" address="2d462" type="Y Axis" elements="8" scaling="Temp"/>
+	</table>
+
+	<table name="Desired ISCV intial step position with AC off-Drive" category="ISCV Control" address="128b2" type="2D" level="2" scaling="ISCVSteps">
 		<table name="Engine Temp" address="2d418" type="Y Axis" elements="8" scaling="Temp"/>
 	</table>
 
-	<table name="Desired ISCV intial step position with AC off-Drive" category="ISCV Control" address="128ae" type="2D" level="2" scaling="ISCVSteps">
-		<table name="Engine Temp" address="2d418" type="Y Axis" elements="8" scaling="Temp"/>
-	</table>
-
-	<table name="Desired ISCV intial step position with AC on-Neutral" category="ISCV Control" address="128ba" type="2D" level="2" scaling="ISCVSteps">
-		<table name="Engine Temp" address="2d418" type="Y Axis" elements="8" scaling="Temp"/>
+	<table name="Desired ISCV intial step position with AC on-Neutral" category="ISCV Control" address="128be" type="2D" level="2" scaling="ISCVSteps">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d418 (8). -->
+		<table name="Engine Temp" address="2d462" type="Y Axis" elements="8" scaling="Temp"/>
 	</table>
 
 	<table name="Desired Idle RPM-Neutral" category="ISCV Control" address="1288e" type="2D" level="2" scaling="RPM8">
-		<table name="Engine Temp" address="2d418" type="Y Axis" elements="8" scaling="Temp"/>
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d418 (8). -->
+		<table name="Engine Temp" address="2d462" type="Y Axis" elements="8" scaling="Temp"/>
 	</table>
 
-	<table name="Desired Idle RPM-Drive" category="ISCV Control" address="12896" type="2D" level="2" scaling="RPM8">
+	<table name="Desired Idle RPM-Drive" category="ISCV Control" address="1289a" type="2D" level="2" scaling="RPM8">
 		<table name="Engine Temp" address="2d418" type="Y Axis" elements="8" scaling="Temp"/>
 	</table>
 
@@ -323,41 +354,48 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		</table>
 	</table>
 
+	<!-- 2026-12-23 [Ghidra] REMOVED from the editor: this address is inside another table in the AT ROM, so editing it would corrupt that table. Correct address not established. Original entry kept below.
 	<table name="High Intake Air Temp ISCV Increase" category="ISCV Control" address="11aa2" type="2D" level="2" flipy="true" scaling="ISCVSteps16">
 		<table name="Condition" type="Static Y Axis">
 			<data>AC Off</data>
 			<data>AC On</data>
 		</table>
 	</table>
+	-->
 
-	<table name="Idle Stepper Lookup Table" address="12992" type="3D" scaling="ISCVSteps">
+	<table name="Idle Stepper Lookup Table" address="12999" type="3D" scaling="ISCVSteps">
 		<table name="Coolant Temp" address="2d4c0" type="X Axis" elements="8" scaling="uint16"/>
 		<table name="ISCV Demand" address="2d4d6" type="Y Axis" elements="27" scaling="ISCV_AX2_16"/>
 	</table>
 
-	<table name="Knock Sensor Filter Map 1" category="Knock Control" address="12f22" type="3D" level="1" swapxy="true" scaling="uint8">
-		<table name="TAR" type="X Axis" elements="10" scaling="Load16"/>
-		<table name="RPM" address="2d24e" type="Y Axis" elements="10" scaling="RPM"/>
+	<table name="Knock Sensor Filter Map 1" category="Knock Control" address="12f29" type="3D" level="1" swapxy="true" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d24e (10). -->
+		<table name="Load" address="2d656" type="X Axis" elements="10" scaling="Load"/>
+		<table name="RPM" address="2d63c" type="Y Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Knock Sensor Filter Map 2" category="Knock Control" address="12f8e" type="3D" level="1" swapxy="true" scaling="uint8">
-		<table name="TAR" type="X Axis" elements="10" scaling="Load16"/>
-		<table name="RPM" address="2d24e" type="Y Axis" elements="10" scaling="RPM"/>
+	<table name="Knock Sensor Filter Map 2" category="Knock Control" address="12f95" type="3D" level="1" swapxy="true" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d24e (10). -->
+		<table name="Load" address="2d656" type="X Axis" elements="10" scaling="Load"/>
+		<table name="RPM" address="2d63c" type="Y Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Knock Sensor Filter Map 3" category="Knock Control" address="12ffa" type="3D" level="1" swapxy="true" scaling="uint8">
-		<table name="TAR" type="X Axis" elements="10" scaling="Load16"/>
-		<table name="RPM" address="2d24e" type="Y Axis" elements="10" scaling="RPM"/>
+	<table name="Knock Sensor Filter Map 3" category="Knock Control" address="13001" type="3D" level="1" swapxy="true" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d24e (10). -->
+		<table name="Load" address="2d656" type="X Axis" elements="10" scaling="Load"/>
+		<table name="RPM" address="2d63c" type="Y Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Knock Sensor Filter Map 4" category="Knock Control" address="13066" type="3D" level="1" swapxy="true" scaling="uint8">
-		<table name="TAR" type="X Axis" elements="10" scaling="Load16"/>
-		<table name="RPM" address="2d24e" type="Y Axis" elements="10" scaling="RPM"/>
+	<table name="Knock Sensor Filter Map 4" category="Knock Control" address="1306d" type="3D" level="1" swapxy="true" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d24e (10). -->
+		<table name="Load" address="2d656" type="X Axis" elements="10" scaling="Load"/>
+		<table name="RPM" address="2d63c" type="Y Axis" elements="10" scaling="RPM"/>
 	</table>
 
-	<table name="Knock Sensor Filter Map 5" category="Knock Control" address="130d2" type="3D" level="1" swapxy="true" scaling="uint8">
-		<table name="TAR" type="X Axis" elements="10" scaling="Load16"/>
-		<table name="RPM" address="2d24e" type="Y Axis" elements="10" scaling="RPM"/>
+	<table name="Knock Sensor Filter Map 5" category="Knock Control" address="130d9" type="3D" level="1" swapxy="true" scaling="uint8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d24e (10). -->
+		<table name="Load" address="2d656" type="X Axis" elements="10" scaling="Load"/>
+		<table name="RPM" address="2d63c" type="Y Axis" elements="10" scaling="RPM"/>
 	</table>
 
 	<table name="Lean Spool Start RPM" category="Lean Spool" address="109e4" type="1D" level="2" scaling="RPMStatLimit"/>
@@ -366,24 +404,29 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 
 	<table name="Boost Control Load Offset" category="Turbo" address="10e0a" type="1D" level="2" scaling="Load16"/>
 
-	<table name="Turbo Boost Error Correction" category="Turbo" address="12a80" type="2D" level="1" scaling="DynamicBoost">
-		<table name="Boost Error" address="2d59c" type="Y Axis" elements="16" scaling="BoostError"/>
+	<table name="Turbo Boost Error Correction" category="Turbo" address="12a84" type="2D" level="1" scaling="DynamicBoost">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d59c (16). -->
+		<table name="Boost Error" address="2d59c" type="Y Axis" elements="17" scaling="BoostError"/>
 	</table>
 
-	<table name="Max Wastegate Duty # 1" category="Turbo" address="12a96" type="2D" level="2" scaling="WGDuty">
-		<table name="RPM" address="2d334" type="Y Axis" elements="16" scaling="RPM"/>
+	<table name="Max Wastegate Duty # 1" category="Turbo" address="12a9a" type="2D" level="2" scaling="WGDuty">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d334 (16). -->
+		<table name="RPM" address="2d576" type="Y Axis" elements="16" scaling="RPM"/>
 	</table>
 
-	<table name="Max Wastegate Duty # 2" category="Turbo" address="12aaa" type="2D" level="2" scaling="WGDuty">
-		<table name="RPM" address="2d334" type="Y Axis" elements="16" scaling="RPM"/>
+	<table name="Max Wastegate Duty # 2" category="Turbo" address="12aae" type="2D" level="2" scaling="WGDuty">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d334 (16). -->
+		<table name="RPM" address="2d576" type="Y Axis" elements="16" scaling="RPM"/>
 	</table>
 
-	<table name="Max Wastegate Duty # 3" category="Turbo" address="12abe" type="2D" level="2" scaling="WGDuty">
-		<table name="RPM" address="2d334" type="Y Axis" elements="16" scaling="RPM"/>
+	<table name="Max Wastegate Duty # 3" category="Turbo" address="12ac2" type="2D" level="2" scaling="WGDuty">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d334 (16). -->
+		<table name="RPM" address="2d576" type="Y Axis" elements="16" scaling="RPM"/>
 	</table>
 
-	<table name="Max Wastegate Duty # 4" category="Turbo" address="12ad2" type="2D" level="2" scaling="WGDuty">
-		<table name="RPM" address="2d334" type="Y Axis" elements="16" scaling="RPM"/>
+	<table name="Max Wastegate Duty # 4" category="Turbo" address="12ad6" type="2D" level="2" scaling="WGDuty">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d334 (16). -->
+		<table name="RPM" address="2d576" type="Y Axis" elements="16" scaling="RPM"/>
 	</table>
 
 	<table name="Boost Enhancement (Anti-Lag) Start RPM" category="Turbo" address="109e4" type="1D" level="2" scaling="RPMStatLimit"/>
@@ -401,17 +444,20 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 
 	<table name="Min Temp for Full Boost Control" category="Turbo" address="114fe" type="1D" level="3" scaling="Temp"/>
 
+	<!-- 2026-12-23 [Ghidra] REMOVED from the editor: this address is inside another table in the AT ROM, so editing it would corrupt that table. Correct address not established. Original entry kept below.
 	<table name="Boost Control Limiting Vehicle Speed" category="Turbo" address="12f84" type="2D" level="3" scaling="VehicleSpeed8">
 		<table name="Condition" type="Static Y Axis" elements="2">
 			<data>On</data>
 			<data>Off</data>
 		</table>
 	</table>
+	-->
 
 	<table name="Boost Enhancement (Anti-lag) Stop RPM" category="Turbo" address="109e6" type="1D" level="2" scaling="RPMStatLimit"/>
 
 	<table name="Boost Enhancement (Anti-lag) Table" category="Turbo" address="11f26" type="2D" level="1" scaling="ThrottleVoltage">
-		<table name="RPM" address="2d2d2" type="Y Axis" elements="7" scaling="RPMStatLimit"/>
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d2d2 (7). -->
+		<table name="RPM" address="2d086" type="Y Axis" elements="10" scaling="RPM"/>
 	</table>
 
 	<table name="Boost Enhancement Enrich/Enlean (Anti-lag) Map" category="Turbo" address="124f3" type="3D" level="1" swapxy="true" scaling="AFR">
@@ -419,15 +465,18 @@ Fuel maps confirmed: AFR = 14.7*128/x (stoichiometric = 0x80 = 14.7 AFR)
 		<table name="RPM" address="2d332" type="Y Axis" elements="18" scaling="RPM"/>
 	</table>
 
-	<table name="Boost Desired Engine Load # 1" category="Turbo" address="12af8" type="2D" level="2" scaling="Load8">
-		<table name="RPM" address="2d334" type="Y Axis" elements="9" scaling="RPM"/>
+	<table name="Boost Desired Engine Load # 1" category="Turbo" address="12afc" type="2D" level="2" scaling="Load8">
+		<!-- 2026-12-23 [Ghidra] Axes copied from the MT definition; the AT ROM has matching axis records. Previous axes: @2d334 (9). -->
+		<table name="Load" address="2d5dc" type="Y Axis" elements="9" scaling="Load"/>
 	</table>
 
 	<table name="WGDC Correction update delay #1" category="Turbo" address="10df0" type="1D" level="1" scaling="uint16"/>
 
 	<table name="WGDC Correction update delay #2" category="Turbo" address="10df2" type="1D" level="1" scaling="uint16"/>
 
+	<!-- 2026-12-23 [Ghidra] REMOVED from the editor: this address is inside another table in the AT ROM, so editing it would corrupt that table. Correct address not established. Original entry kept below.
 	<table name="Boost Control RPM/MPH Crossover" category="Turbo Boost non-JDM" address="12f84" type="1D" level="3" scaling="RPMPerMPH"/>
+	-->
 
 	<table name="Spec Index" address="10208" type="1D" level="5" scaling="uint16"/>
 
