@@ -347,7 +347,7 @@ macro subflags(op1, op2)
 {
 	result = op1 - op2;
 	$(CF) = op1 < op2;
-	$(VF) = (op1 s> op2) == (result s< 0);
+	$(VF) = sborrow(op1, op2);
 	$(ZF) = result == 0;
 	$(NF) = result s< 0;
 }
@@ -358,10 +358,21 @@ macro subxflags(op1, op2)
 	# CF: op2 can be (op2 + CF)
 	# VF: op1 can be (op1 - CF)
 	#cf16:2 = zext($(CF));
-	$(VF) = ((op1 - zext($(CF))) s> op2) == (result s< 0);
-	$(CF) = op1 < (op2 + zext($(CF)));
-	$(ZF) = result == 0;
+	$(VF) = sborrow(op1, op2) ^^ sborrow(op1 - op2, zext($(CF)));
+	$(CF) = (op1 < op2) || ((op1 - op2) < zext($(CF)));
+	$(ZF) = $(ZF) && (result == 0);
 	$(NF) = result s< 0;
+}
+
+macro addxflags(op1, op2)
+{
+	local cin = $(CF);
+	local partial = op1 + op2;
+	local sum = partial + zext(cin);
+	$(VF) = scarry(op1, op2) ^^ scarry(partial, zext(cin));
+	$(CF) = carry(op1, op2) || carry(partial, zext(cin));
+	$(ZF) = $(ZF) && (sum == 0);
+	$(NF) = sum s< 0;
 }
 
 macro addflags(op1, op2)

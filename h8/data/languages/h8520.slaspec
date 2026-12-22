@@ -232,7 +232,7 @@ macro subflags(op1, op2)
 {
 	result = op1 - op2;
 	$(CF) = op1 < op2;
-	$(VF) = (op1 s> op2) == (result s< 0);
+	$(VF) = sborrow(op1, op2);
 	$(ZF) = result == 0;
 	$(NF) = result s< 0;
 }
@@ -243,10 +243,21 @@ macro subxflags(op1, op2)
 	# CF: op2 can be (op2 + CF)
 	# VF: op1 can be (op1 - CF)
 	#cf16:2 = zext($(CF));
-	$(VF) = ((op1 - zext($(CF))) s> op2) == (result s< 0);
-	$(CF) = op1 < (op2 + zext($(CF)));
-	$(ZF) = result == 0;
+	$(VF) = sborrow(op1, op2) ^^ sborrow(op1 - op2, zext($(CF)));
+	$(CF) = (op1 < op2) || ((op1 - op2) < zext($(CF)));
+	$(ZF) = $(ZF) && (result == 0);
 	$(NF) = result s< 0;
+}
+
+macro addxflags(op1, op2)
+{
+	local cin = $(CF);
+	local partial = op1 + op2;
+	local sum = partial + zext(cin);
+	$(VF) = scarry(op1, op2) ^^ scarry(partial, zext(cin));
+	$(CF) = carry(op1, op2) || carry(partial, zext(cin));
+	$(ZF) = $(ZF) && (sum == 0);
+	$(NF) = sum s< 0;
 }
 
 macro addflags(op1, op2)
@@ -688,24 +699,24 @@ reloffs16: reloc is disp16       [ reloc=(inst_next & 0xFF0000) | ((inst_next+di
 #       V: signed overflow: signed computed result is not the same as the mathematical result assuming signed inputs
 #       C: unsigned overflow: result u< Rd_original
 # 8-bit values are sign-extended into 16-bit destination registers
-:addx.b       eab_direct,Rd             is eab_direct;       opcode=20 & Rd                    { Rd[0,8] = Rd[0,8] + eab_direct[0,8] + $(CF); }
-:addx.b       eab_indirect,Rd           is eab_indirect;     opcode=20 & Rd                    { Rd[0,8] = Rd[0,8] + eab_indirect[0,8] + $(CF); }
-:addx.b       eab_disp8,Rd              is eab_disp8;        opcode=20 & Rd                    { Rd[0,8] = Rd[0,8] + eab_disp8[0,8] + $(CF); }
-:addx.b       eab_disp16,Rd             is eab_disp16;       opcode=20 & Rd                    { Rd[0,8] = Rd[0,8] + eab_disp16[0,8] + $(CF); }
-:addx.b       eab_predec,Rd             is eab_predec;       opcode=20 & Rd                    { Rd[0,8] = Rd[0,8] + eab_predec[0,8] + $(CF); }
-:addx.b       eab_postinc,Rd            is eab_postinc;      opcode=20 & Rd                    { Rd[0,8] = Rd[0,8] + eab_postinc[0,8] + $(CF); }
-:addx.b       eab_abs8_br,Rd            is eab_abs8_br;      opcode=20 & Rd                    { Rd[0,8] = Rd[0,8] + eab_abs8_br[0,8] + $(CF); }
-:addx.b       eab_imm8,Rd               is eab_imm8;         opcode=20 & Rd                    { Rd[0,8] = Rd[0,8] + eab_imm8[0,8]    + $(CF); }
-:addx.w       eaw_direct,Rd             is eaw_direct;       opcode=20 & Rd                    { Rd      = Rd      + eaw_direct       + zext($(CF)); }
-:addx.w       eaw_indirect,Rd           is eaw_indirect;     opcode=20 & Rd                    { Rd      = Rd      + eaw_indirect     + zext($(CF)); }
-:addx.w       eaw_disp8,Rd              is eaw_disp8;        opcode=20 & Rd                    { Rd      = Rd      + eaw_disp8        + zext($(CF)); }
-:addx.w       eaw_disp16,Rd             is eaw_disp16;       opcode=20 & Rd                    { Rd      = Rd      + eaw_disp16       + zext($(CF)); }
-:addx.w       eaw_predec,Rd             is eaw_predec;       opcode=20 & Rd                    { Rd      = Rd      + eaw_predec       + zext($(CF)); }
-:addx.w       eaw_postinc,Rd            is eaw_postinc;      opcode=20 & Rd                    { Rd      = Rd      + eaw_postinc      + zext($(CF)); }
-:addx.w       eaw_abs8_br,Rd            is eaw_abs8_br;      opcode=20 & Rd                    { Rd      = Rd      + eaw_abs8_br      + zext($(CF)); }
-:addx.w       eaw_imm16,Rd              is eaw_imm16;        opcode=20 & Rd                    { Rd      = Rd      + eaw_imm16        + zext($(CF)); }
-:addx.b       eab_abs16,Rd       is eab_abs16; opcode=20 & Rd [targetBase = Rd; ] { Rd[0,8] = Rd[0,8] + eab_abs16 + $(CF); }
-:addx.w       eaw_abs16,Rd       is eaw_abs16; opcode=20 & Rd [targetBase = Rd; ] { Rd      = Rd      + eaw_abs16 + zext($(CF)); }
+:addx.b       eab_direct,Rd             is eab_direct;       opcode=20 & Rd                    { op1:1 = Rd[0,8]; op2:1 = eab_direct[0,8]; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.b       eab_indirect,Rd           is eab_indirect;     opcode=20 & Rd                    { op1:1 = Rd[0,8]; op2:1 = eab_indirect[0,8]; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.b       eab_disp8,Rd              is eab_disp8;        opcode=20 & Rd                    { op1:1 = Rd[0,8]; op2:1 = eab_disp8[0,8]; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.b       eab_disp16,Rd             is eab_disp16;       opcode=20 & Rd                    { op1:1 = Rd[0,8]; op2:1 = eab_disp16[0,8]; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.b       eab_predec,Rd             is eab_predec;       opcode=20 & Rd                    { op1:1 = Rd[0,8]; op2:1 = eab_predec[0,8]; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.b       eab_postinc,Rd            is eab_postinc;      opcode=20 & Rd                    { op1:1 = Rd[0,8]; op2:1 = eab_postinc[0,8]; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.b       eab_abs8_br,Rd            is eab_abs8_br;      opcode=20 & Rd                    { op1:1 = Rd[0,8]; op2:1 = eab_abs8_br[0,8]; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.b       eab_imm8,Rd               is eab_imm8;         opcode=20 & Rd                    { op1:1 = Rd[0,8]; op2:1 = eab_imm8[0,8]; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.w       eaw_direct,Rd             is eaw_direct;       opcode=20 & Rd                    { op1:2 = Rd; op2:2 = eaw_direct; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
+:addx.w       eaw_indirect,Rd           is eaw_indirect;     opcode=20 & Rd                    { op1:2 = Rd; op2:2 = eaw_indirect; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
+:addx.w       eaw_disp8,Rd              is eaw_disp8;        opcode=20 & Rd                    { op1:2 = Rd; op2:2 = eaw_disp8; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
+:addx.w       eaw_disp16,Rd             is eaw_disp16;       opcode=20 & Rd                    { op1:2 = Rd; op2:2 = eaw_disp16; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
+:addx.w       eaw_predec,Rd             is eaw_predec;       opcode=20 & Rd                    { op1:2 = Rd; op2:2 = eaw_predec; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
+:addx.w       eaw_postinc,Rd            is eaw_postinc;      opcode=20 & Rd                    { op1:2 = Rd; op2:2 = eaw_postinc; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
+:addx.w       eaw_abs8_br,Rd            is eaw_abs8_br;      opcode=20 & Rd                    { op1:2 = Rd; op2:2 = eaw_abs8_br; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
+:addx.w       eaw_imm16,Rd              is eaw_imm16;        opcode=20 & Rd                    { op1:2 = Rd; op2:2 = eaw_imm16; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
+:addx.b       eab_abs16,Rd       is eab_abs16; opcode=20 & Rd [targetBase = Rd; ] { op1:1 = Rd[0,8]; op2:1 = eab_abs16; out:1 = op1 + op2 + $(CF); addxflags(op1, op2); Rd[0,8] = out; }
+:addx.w       eaw_abs16,Rd       is eaw_abs16; opcode=20 & Rd [targetBase = Rd; ] { op1:2 = Rd; op2:2 = eaw_abs16; out:2 = op1 + op2 + zext($(CF)); addxflags(op1, op2); Rd = out; }
 
 # ADD:Q #xx,<EAd>          Add quick, short format
 #       N: result s< 0
@@ -1117,44 +1128,44 @@ reloffs16: reloc is disp16       [ reloc=(inst_next & 0xFF0000) | ((inst_next+di
 #       Z: result == 0
 #       V: signed overflow. I think this can only occur for 0x80 or 0x8000. e.g., 0x80 = -128. 0 - (-128) = +128, which cannot be represented as a signed 8-bit value and remains as -128.
 #       C: "set to '1' if a borrow occurs; otherwise cleared to '0.'" I don't know how this can happen though. I'mma just use sborrow, maybe that'll compute correctly?
-:neg.b        eab_direct               is eab_direct;              opcode_special=0x14                { tmp = eab_direct[0,8];   $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_direct[0,8] = tmp; }
-:neg.b        eab_indirect               is eab_indirect;          opcode_special=0x14                { tmp = eab_indirect;      $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_indirect = tmp; }
-:neg.b        eab_disp8               is eab_disp8;                opcode_special=0x14                { tmp = eab_disp8;         $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_disp8 = tmp; }
-:neg.b        eab_disp16               is eab_disp16;              opcode_special=0x14                { tmp = eab_disp16;        $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_disp16 = tmp; }
-:neg.b        eab_predec               is eab_predec;              opcode_special=0x14                { tmp = eab_predec;        $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_predec = tmp; }
-:neg.b        eab_postinc               is eab_postinc;            opcode_special=0x14                { tmp = eab_postinc;       $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_postinc = tmp; }
-:neg.b        eab_abs8_br               is eab_abs8_br;            opcode_special=0x14                { tmp = eab_abs8_br;       $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_abs8_br = tmp; }
-:neg.b        eab_abs16               is eab_abs16;  opcode_special=0x14 [targetBase=0;]{ tmp = eab_abs16;  $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_abs16 = tmp; }
-:neg.w        eaw_direct               is eaw_direct;              opcode_special=0x14                { tmp = eaw_direct;        $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_direct = tmp; }
-:neg.w        eaw_indirect               is eaw_indirect;          opcode_special=0x14                { tmp = eaw_indirect;      $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_indirect = tmp; }
-:neg.w        eaw_disp8               is eaw_disp8;                opcode_special=0x14                { tmp = eaw_disp8;         $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_disp8 = tmp; }
-:neg.w        eaw_disp16               is eaw_disp16;              opcode_special=0x14                { tmp = eaw_disp16;        $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_disp16 = tmp; }
-:neg.w        eaw_predec               is eaw_predec;              opcode_special=0x14                { tmp = eaw_predec;        $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_predec = tmp; }
-:neg.w        eaw_postinc               is eaw_postinc;            opcode_special=0x14                { tmp = eaw_postinc;       $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_postinc = tmp; }
-:neg.w        eaw_abs8_br               is eaw_abs8_br;            opcode_special=0x14                { tmp = eaw_abs8_br;       $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_abs8_br = tmp; }
-:neg.w        eaw_abs16               is eaw_abs16;  opcode_special=0x14 [targetBase=0;]{ tmp = eaw_abs16;  $(NF) = tmp s< 0; $(CF) = sborrow(0, -tmp); tmp = -tmp; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_abs16 = tmp; }
+:neg.b        eab_direct               is eab_direct;              opcode_special=0x14                { tmp = eab_direct[0,8];   $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_direct[0,8] = tmp; }
+:neg.b        eab_indirect               is eab_indirect;          opcode_special=0x14                { tmp = eab_indirect;      $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_indirect = tmp; }
+:neg.b        eab_disp8               is eab_disp8;                opcode_special=0x14                { tmp = eab_disp8;         $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_disp8 = tmp; }
+:neg.b        eab_disp16               is eab_disp16;              opcode_special=0x14                { tmp = eab_disp16;        $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_disp16 = tmp; }
+:neg.b        eab_predec               is eab_predec;              opcode_special=0x14                { tmp = eab_predec;        $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_predec = tmp; }
+:neg.b        eab_postinc               is eab_postinc;            opcode_special=0x14                { tmp = eab_postinc;       $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_postinc = tmp; }
+:neg.b        eab_abs8_br               is eab_abs8_br;            opcode_special=0x14                { tmp = eab_abs8_br;       $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_abs8_br = tmp; }
+:neg.b        eab_abs16               is eab_abs16;  opcode_special=0x14 [targetBase=0;]{ tmp = eab_abs16;  $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x80  ;  eab_abs16 = tmp; }
+:neg.w        eaw_direct               is eaw_direct;              opcode_special=0x14                { tmp = eaw_direct;        $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_direct = tmp; }
+:neg.w        eaw_indirect               is eaw_indirect;          opcode_special=0x14                { tmp = eaw_indirect;      $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_indirect = tmp; }
+:neg.w        eaw_disp8               is eaw_disp8;                opcode_special=0x14                { tmp = eaw_disp8;         $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_disp8 = tmp; }
+:neg.w        eaw_disp16               is eaw_disp16;              opcode_special=0x14                { tmp = eaw_disp16;        $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_disp16 = tmp; }
+:neg.w        eaw_predec               is eaw_predec;              opcode_special=0x14                { tmp = eaw_predec;        $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_predec = tmp; }
+:neg.w        eaw_postinc               is eaw_postinc;            opcode_special=0x14                { tmp = eaw_postinc;       $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_postinc = tmp; }
+:neg.w        eaw_abs8_br               is eaw_abs8_br;            opcode_special=0x14                { tmp = eaw_abs8_br;       $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_abs8_br = tmp; }
+:neg.w        eaw_abs16               is eaw_abs16;  opcode_special=0x14 [targetBase=0;]{ tmp = eaw_abs16;  $(CF) = tmp != 0; tmp = -tmp; $(NF) = tmp s< 0; $(ZF) = tmp == 0; $(VF) = tmp == 0x8000;  eaw_abs16 = tmp; }
 
 # TST   <EAd>              Test
 #       N: result s< 0
 #       Z: result == 0
 #       V: 0
 #       C: 0
-:tst.b        eab_direct               is eab_direct;  opcode_special=0x16 { tmp:1 = eab_direct[0,8]; stdflags(tmp); }
-:tst.b        eab_indirect               is eab_indirect;  opcode_special=0x16 { stdflags(eab_indirect); }
-:tst.b        eab_disp8               is eab_disp8;  opcode_special=0x16 { stdflags(eab_disp8); }
-:tst.b        eab_disp16               is eab_disp16;  opcode_special=0x16 { stdflags(eab_disp16); }
-:tst.b        eab_predec               is eab_predec;  opcode_special=0x16 { stdflags(eab_predec); }
-:tst.b        eab_postinc               is eab_postinc;  opcode_special=0x16 { stdflags(eab_postinc); }
-:tst.b        eab_abs8_br               is eab_abs8_br;  opcode_special=0x16 { stdflags(eab_abs8_br); }
-:tst.b        eab_abs16               is eab_abs16;  opcode_special=0x16 [targetBase=0;]{ stdflags(eab_abs16); }
-:tst.w        eaw_direct               is eaw_direct;  opcode_special=0x16 { stdflags(eaw_direct); }
-:tst.w        eaw_indirect               is eaw_indirect;  opcode_special=0x16 { stdflags(eaw_indirect); }
-:tst.w        eaw_disp8               is eaw_disp8;  opcode_special=0x16 { stdflags(eaw_disp8); }
-:tst.w        eaw_disp16               is eaw_disp16;  opcode_special=0x16 { stdflags(eaw_disp16); }
-:tst.w        eaw_predec               is eaw_predec;  opcode_special=0x16 { stdflags(eaw_predec); }
-:tst.w        eaw_postinc               is eaw_postinc;  opcode_special=0x16 { stdflags(eaw_postinc); }
-:tst.w        eaw_abs8_br               is eaw_abs8_br;  opcode_special=0x16 { stdflags(eaw_abs8_br); }
-:tst.w        eaw_abs16               is eaw_abs16;  opcode_special=0x16 [targetBase=0;]{ stdflags(eaw_abs16); }
+:tst.b        eab_direct               is eab_direct;  opcode_special=0x16 { tmp:1 = eab_direct[0,8]; stdflags(tmp); $(CF) = 0; }
+:tst.b        eab_indirect               is eab_indirect;  opcode_special=0x16 { stdflags(eab_indirect); $(CF) = 0; }
+:tst.b        eab_disp8               is eab_disp8;  opcode_special=0x16 { stdflags(eab_disp8); $(CF) = 0; }
+:tst.b        eab_disp16               is eab_disp16;  opcode_special=0x16 { stdflags(eab_disp16); $(CF) = 0; }
+:tst.b        eab_predec               is eab_predec;  opcode_special=0x16 { stdflags(eab_predec); $(CF) = 0; }
+:tst.b        eab_postinc               is eab_postinc;  opcode_special=0x16 { stdflags(eab_postinc); $(CF) = 0; }
+:tst.b        eab_abs8_br               is eab_abs8_br;  opcode_special=0x16 { stdflags(eab_abs8_br); $(CF) = 0; }
+:tst.b        eab_abs16               is eab_abs16;  opcode_special=0x16 [targetBase=0;]{ stdflags(eab_abs16); $(CF) = 0; }
+:tst.w        eaw_direct               is eaw_direct;  opcode_special=0x16 { stdflags(eaw_direct); $(CF) = 0; }
+:tst.w        eaw_indirect               is eaw_indirect;  opcode_special=0x16 { stdflags(eaw_indirect); $(CF) = 0; }
+:tst.w        eaw_disp8               is eaw_disp8;  opcode_special=0x16 { stdflags(eaw_disp8); $(CF) = 0; }
+:tst.w        eaw_disp16               is eaw_disp16;  opcode_special=0x16 { stdflags(eaw_disp16); $(CF) = 0; }
+:tst.w        eaw_predec               is eaw_predec;  opcode_special=0x16 { stdflags(eaw_predec); $(CF) = 0; }
+:tst.w        eaw_postinc               is eaw_postinc;  opcode_special=0x16 { stdflags(eaw_postinc); $(CF) = 0; }
+:tst.w        eaw_abs8_br               is eaw_abs8_br;  opcode_special=0x16 { stdflags(eaw_abs8_br); $(CF) = 0; }
+:tst.w        eaw_abs16               is eaw_abs16;  opcode_special=0x16 [targetBase=0;]{ stdflags(eaw_abs16); $(CF) = 0; }
 
 # CMP:G <EAs>,Rd           Compare, general format
 #       N: result s< 0
@@ -1210,7 +1221,7 @@ reloffs16: reloc is disp16       [ reloc=(inst_next & 0xFF0000) | ((inst_next+di
 #       Z: result == 0
 #       V: signed overflow: signed computed result is not the same as the mathematical result assuming signed inputs
 #       C: unsigned borrow: result u> Rd_original
-:cmp:"e"      i8,Rd                       is opcode=8 & Rd; i8  { subflags(i8,  Rd:1); }
+:cmp:"e"      i8,Rd                       is opcode=8 & Rd; i8  { subflags(Rd:1, i8); }
 
 # CMP:I #xx:8,Rd           Compare:I, short format
 #       N: result s< 0

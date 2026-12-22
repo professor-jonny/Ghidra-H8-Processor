@@ -259,7 +259,7 @@ the 538 uses EPROM, not flash.
   - Both changes belong together: either one alone makes that switch function fail to decompile.
   - Ghidra stores instruction prototypes in the program database. After editing a .slaspec, an existing project keeps
     showing the old p-code until instructions are cleared and re-disassembled (or the program is re-imported).
-  - Measurements: review28.md (Correction) and review29.md.
+  - Measurements: review28.md (Correction) and docs/archive/review29.md.
 
 2026-10-30: H8PreservedRegsAnalyzer and the _pR1/_pR2/_pR1R2 calling-convention clones
   - h8539f.cspec ends with 15 clones (5 conventions x R1, R2, R1R2): same as the base convention except the named
@@ -272,3 +272,8 @@ the 538 uses EPROM, not flash.
   - The stack-pop analyzers (H8ExtraPopAnalyzer, H8FunctionPurgeAnalyzer) already set the purge size of 726/741 RVR
     functions, so stack pop is NOT the cause of the remaining stack arrays; shrinking the 512-byte stack parameter slot
     to 32 changed nothing.
+
+bra:16 / rtd opcode fix (see CHANGELOG.md): rtd s8 and rtd s16 had been bound to opcode_special 0x30 (bra:16) and
+0x34 (bcc:16); the real rtd opcodes are 0x04 and 0x0C. bra:16 now decodes as a real branch, which removes the
+spurious fall-through edge after it. The 0x30 collision between bra:16 and an 8-bit-displacement rtd is a known
+ISA-level ambiguity. Existing projects must clear and re-disassemble to pick this up (prototypes are stored in the DB).
