@@ -1072,6 +1072,44 @@ if do_triage:
 else:
     print("[6c] Skipped disassembly error triage")
 
+def retry_failed_decompiles():
+    """A few hand-written routines read their arguments straight off SP and
+    fail to decompile under the default convention ("Cannot properly adjust
+    input varnodes"). Retry those as __stdcall_ns; undo if it does not help."""
+    from ghidra.app.decompiler import DecompInterface
+    decomp = DecompInterface()
+    decomp.openProgram(currentProgram)
+    fixed = 0
+    failed = 0
+    tx = currentProgram.startTransaction("Retry failed decompiles")
+    try:
+        for func in currentProgram.getFunctionManager().getFunctions(True):
+            if monitor.isCancelled():
+                break
+            res = decomp.decompileFunction(func, 60, monitor)
+            if res.getHighFunction() is not None:
+                continue
+            old = func.getCallingConventionName()
+            try:
+                func.setCallingConvention("__stdcall_ns")
+                if decomp.decompileFunction(func, 60, monitor).getHighFunction() is not None:
+                    fixed += 1
+                    print("  %s now decompiles (__stdcall_ns)" % func.getEntryPoint())
+                    continue
+                func.setCallingConvention(old)
+            except Exception as e:
+                print("  %s retry failed: %s" % (func.getEntryPoint(), e))
+            failed += 1
+            print("  %s still fails to decompile" % func.getEntryPoint())
+    finally:
+        currentProgram.endTransaction(tx, True)
+        decomp.dispose()
+    print("[7] Decompile retry: %d fixed, %d still failing" % (fixed, failed))
+
+
+if do_analysis:
+    retry_failed_decompiles()
+
 print("")
 print("=" * 60)
 print("H8/539F Master Setup (ROM + auto-analysis) complete!")

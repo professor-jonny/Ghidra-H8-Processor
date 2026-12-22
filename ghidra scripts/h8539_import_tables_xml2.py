@@ -172,6 +172,25 @@ HEADER_SIZE = {"2D": 4, "3D": 7}
 AXIS_LOOKUP_INTERP        = 0x00014735   # axis_lookup_interp
 TABLE_LOOKUP_INTERP       = 0x00014656   # table_lookup_interp (2D)
 TABLE_3AXIS_INTERP_TRIPLE = 0x000148a2   # table_3axis_interp_triple (3D)
+
+# 2026-12-22: other ROMs that share this library (the w4a51 TCU ROM) have the same helpers at
+# different addresses. When a function with the helper's name exists in the program (the setup
+# script / the name-copy pass names them), use its entry point; if table_lookup_interp is named
+# but a helper is missing, set that helper to 0 so it never matches a call. Otherwise keep the
+# RVR 21000011 / 21000012 addresses above.
+def _helper_by_name(name):
+    try:
+        for _f in currentProgram.getFunctionManager().getFunctions(True):
+            if _f.getName() == name:
+                return _f.getEntryPoint().getOffset()
+    except Exception:
+        pass
+    return None
+
+if _helper_by_name("table_lookup_interp") is not None:
+    AXIS_LOOKUP_INTERP        = _helper_by_name("axis_lookup_interp") or 0
+    TABLE_LOOKUP_INTERP       = _helper_by_name("table_lookup_interp")
+    TABLE_3AXIS_INTERP_TRIPLE = _helper_by_name("table_3axis_interp_triple") or 0
 TABLE_BANK = 1
 AXIS_BANK  = 2
 MAX_BACKWARD_WALK = 400
@@ -2262,6 +2281,17 @@ def run_rom_scraper():
                         break
                     prev = nv
                 if not bogus:
+                    # 2026-12-23: the byte pattern also occurs inside code. Never type
+                    # data over instructions or inside a function (it hid the octane
+                    # trim code at 23cea).
+                    start = addr(ROM_BASE + i)
+                    end = addr(ROM_BASE + i + 6 + b[5] * 2 - 1)
+                    listing = currentProgram.getListing()
+                    ins = listing.getInstructionContaining(start) or listing.getInstructionAfter(start)
+                    if ((ins is not None and ins.getMinAddress().compareTo(end) <= 0) or
+                            currentProgram.getFunctionManager().getFunctionContaining(start) is not None):
+                        i += 1
+                        continue
                     out_ptr = (b[0] << 8) | b[1]
                     in_ptr  = (b[2] << 8) | b[3]
                     count   = b[5]

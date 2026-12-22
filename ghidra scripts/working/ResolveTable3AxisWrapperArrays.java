@@ -1,5 +1,5 @@
 // Resolves array-base indirection for table_3axis_interp_triple_wrapper
-// (0x1497b), same technique as review.md item 22 / review2.md item 13,
+// (0x1497b), same technique as review.md item 22 / docs/archive/review2.md item 13,
 // retargeted. Confirmed via disassembly before writing this: identical
 // array[global_index & 7] pattern (0x1f1fc index var, two shll.w = *4
 // stride, same 4-byte {pad,bank,hi,lo} slot format) as table_lookup_indexed

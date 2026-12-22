@@ -4,7 +4,7 @@
 // Why: the decompiler computes a callee's extrapop as purge + stackshift. In this module the purge is the
 // whole pop of the return instruction (rts 2, prts 4, rte 6) and every prototype must have stackshift 0.
 // A wrong purge shifts the stack pointer the decompiler tracks in every caller (invented stack arguments,
-// uStackNNNN = return address stores). See review32.md.
+// uStackNNNN = return address stores). See docs/archive/review32.md.
 //
 // It prints:
 //   1. every prototype whose stackshift is not 0,
