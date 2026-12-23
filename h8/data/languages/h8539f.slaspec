@@ -729,7 +729,9 @@ eab_predec:       "@-R3"    is Rn=3 & mode = 11 & sz = 0 { R3 = R3 - 1; local ad
 eab_predec:       "@-R4"    is Rn=4 & mode = 11 & sz = 0 { R4 = R4 - 1; local ptr24:4 = spSegment(EP, R4); export *:1 ptr24; }
 eab_predec:       "@-R5"    is Rn=5 & mode = 11 & sz = 0 { R5 = R5 - 1; local ptr24:4 = spSegment(EP, R5); export *:1 ptr24; }
 eab_predec:       "@-FP"    is Rn=6 & mode = 11 & sz = 0 { FP = FP - 1; local ptr24:4 = spSegment(TP, FP); export *:1 ptr24; }
-eab_predec:       "@-SP"    is Rn=7 & mode = 11 & sz = 0 { SP = SP - 1; local ptr24:4 = spSegment(TP, SP); export *:1 ptr24; }
+# Byte access through @-SP / @SP+ is still a word access on the H8/500 (programming
+# manual 1.1.2 note): SP moves by 2 and the byte sits in the low (odd) half.
+eab_predec:       "@-SP"    is Rn=7 & mode = 11 & sz = 0 { SP = SP - 2; local ptr24:4 = spSegment(TP, SP + 1); export *:1 ptr24; }
 
 eaw_predec:       "@-R0"    is Rn=0 & mode = 11 & sz = 1 { R0 = R0 - 2; local addr:4; bankifyDP(addr, R0); export *:2 addr; }
 eaw_predec:       "@-R1"    is Rn=1 & mode = 11 & sz = 1 { R1 = R1 - 2; local addr:4; bankifyDP(addr, R1); export *:2 addr; }
@@ -747,7 +749,7 @@ eab_postinc:      "@R3+"    is Rn=3 & mode = 12 & sz = 0 { local addr:4; bankify
 eab_postinc:      "@R4+"    is Rn=4 & mode = 12 & sz = 0 { local ptr24:4 = spSegment(EP, R4); R4 = R4 + 1; export *:1 ptr24; }
 eab_postinc:      "@R5+"    is Rn=5 & mode = 12 & sz = 0 { local ptr24:4 = spSegment(EP, R5); R5 = R5 + 1; export *:1 ptr24; }
 eab_postinc:      "@FP+"    is Rn=6 & mode = 12 & sz = 0 { local ptr24:4 = spSegment(TP, FP); FP = FP + 1; export *:1 ptr24; }
-eab_postinc:      "@SP+"    is Rn=7 & mode = 12 & sz = 0 { local ptr24:4 = spSegment(TP, SP); SP = SP + 1; export *:1 ptr24; }
+eab_postinc:      "@SP+"    is Rn=7 & mode = 12 & sz = 0 { local ptr24:4 = spSegment(TP, SP + 1); SP = SP + 2; export *:1 ptr24; }
 
 eaw_postinc:      "@R0+"    is Rn=0 & mode = 12 & sz = 1 { local addr:4; bankifyDP(addr, R0); R0 = R0 + 2; export *:2 addr; }
 eaw_postinc:      "@R1+"    is Rn=1 & mode = 12 & sz = 1 { local addr:4; bankifyDP(addr, R1); R1 = R1 + 2; export *:2 addr; }
@@ -822,9 +824,9 @@ eab_disp8_2:      "@("^disp8^":8,"^Rn_banked2^")"   is Rn_banked2 & mode2 = 14 &
 eaw_disp8_2:      "@("^disp8^":8,"^Rn_banked2^")"   is Rn_banked2 & mode2 = 14 & sz2 = 1; disp8     { tmp = (Rn_banked2 + disp8);  export *:2 tmp; }
 eab_disp16_2:     "@("^disp16^":16,"^Rn_banked2^")" is Rn_banked2 & mode2 = 15 & sz2 = 0; disp16    { tmp = (Rn_banked2 + disp16); export *:1 tmp; }
 eaw_disp16_2:     "@("^disp16^":16,"^Rn_banked2^")" is Rn_banked2 & mode2 = 15 & sz2 = 1; disp16    { tmp = (Rn_banked2 + disp16); export *:2 tmp; }
-eab_predec2:      "@-SP"                    is Rn2=7 & mode2 = 11 & sz2 = 0       { SP = SP - 2; local ptr24:4 = spSegment(TP, SP); export *:1 ptr24; }
+eab_predec2:      "@-SP"                    is Rn2=7 & mode2 = 11 & sz2 = 0       { SP = SP - 2; local ptr24:4 = spSegment(TP, SP + 1); export *:1 ptr24; }
 eaw_predec2:      "@-SP"                    is Rn2=7 & mode2 = 11 & sz2 = 1       { SP = SP - 2; local ptr24:4 = spSegment(TP, SP); export *:2 ptr24; }
-eab_postinc2:     "@SP+"                    is Rn2=7 & mode2 = 12 & sz2 = 0       { local ptr24:4 = spSegment(TP, SP); tmp = ptr24; SP = SP + 2; export *:1 tmp; }
+eab_postinc2:     "@SP+"                    is Rn2=7 & mode2 = 12 & sz2 = 0       { local ptr24:4 = spSegment(TP, SP + 1); tmp = ptr24; SP = SP + 2; export *:1 tmp; }
 eaw_postinc2:     "@SP+"                    is Rn2=7 & mode2 = 12 & sz2 = 1       { local ptr24:4 = spSegment(TP, SP); tmp = ptr24; SP = SP + 2; export *:2 tmp; }
 eab_predec2:      "@-"^Rn_banked2           is Rn_banked2 & mode2 = 11 & sz2 = 0  { Rn_banked2 = Rn_banked2 - 1; export *:1 Rn_banked2; }
 eaw_predec2:      "@-"^Rn_banked2           is Rn_banked2 & mode2 = 11 & sz2 = 1  { Rn_banked2 = Rn_banked2 - 2; export *:2 Rn_banked2; }
